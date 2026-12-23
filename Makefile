@@ -1,7 +1,7 @@
 PY := .venv/bin/python
 PIP := .venv/bin/pip
 
-.PHONY: help venv install lint format test ingest verify-data chunk embed index evaluate eval-retrieval eval-bm25 app all clean
+.PHONY: help venv install lint format test ingest verify-data chunk embed index evaluate eval-retrieval eval-bm25 ask app all clean
 
 help:
 	@echo "make install   create .venv and install pinned dependencies"
@@ -9,6 +9,7 @@ help:
 	@echo "make format    ruff format"
 	@echo "make test      run pytest"
 	@echo "make all       run the full pipeline (ingest -> chunk -> index -> evaluate)"
+	@echo "make ask Q=\"...\"  answer one question with citations (logs to logs/audit.jsonl)"
 	@echo "make app       start the Streamlit demo"
 
 venv:
@@ -51,6 +52,10 @@ eval-retrieval:
 
 eval-bm25:
 	$(PY) -m regqa.evaluate --retriever bm25
+
+# Ask one question: make ask Q="Can we sign GMP records electronically in the EU?"
+ask:
+	$(PY) -m regqa.ask "$(Q)"
 
 app:
 	@echo "TODO (step 6): streamlit run app/streamlit_app.py"

@@ -78,7 +78,12 @@ def load_model(model_name: str):
     from sentence_transformers import SentenceTransformer
 
     # CPU, not the Apple GPU (MPS): fast enough for ~1,400 chunks and more reproducible.
-    return SentenceTransformer(model_name, device="cpu")
+    # Load from the local cache first: no network call, works offline (NFR-07). Download
+    # only if the model is not cached yet (first run).
+    try:
+        return SentenceTransformer(model_name, device="cpu", local_files_only=True)
+    except OSError:
+        return SentenceTransformer(model_name, device="cpu")
 
 
 def encode(model, texts: list[str], batch_size: int = BATCH_SIZE, progress: bool = False):
