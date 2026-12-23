@@ -94,7 +94,7 @@ def load_manifest(path: Path = MANIFEST_CSV) -> dict[str, dict[str, str]]:
 def write_manifest(rows: list[dict[str, str]], path: Path = MANIFEST_CSV) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=MANIFEST_FIELDS)
+        writer = csv.DictWriter(f, fieldnames=MANIFEST_FIELDS, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 

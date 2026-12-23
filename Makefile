@@ -1,7 +1,7 @@
 PY := .venv/bin/python
 PIP := .venv/bin/pip
 
-.PHONY: help venv install lint format test ingest verify-data chunk index evaluate app all clean
+.PHONY: help venv install lint format test ingest verify-data chunk embed index evaluate eval-retrieval eval-bm25 app all clean
 
 help:
 	@echo "make install   create .venv and install pinned dependencies"
@@ -38,11 +38,19 @@ verify-data:
 chunk:
 	$(PY) -m regqa.chunk
 
-index:
-	@echo "TODO (step 3): build BM25 and embedding indexes"
+# Embeddings: computed once, cached in data/processed/ (BM25 is rebuilt in memory, < 1 s).
+embed:
+	$(PY) -m regqa.embed
 
-evaluate:
-	@echo "TODO (steps 3-7): run retrieval, answer and router evaluations"
+index: embed
+
+evaluate: eval-retrieval
+
+eval-retrieval:
+	$(PY) -m regqa.evaluate --retriever all
+
+eval-bm25:
+	$(PY) -m regqa.evaluate --retriever bm25
 
 app:
 	@echo "TODO (step 6): streamlit run app/streamlit_app.py"

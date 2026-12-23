@@ -1,0 +1,27 @@
+{
+  "metadata": {
+    "timestamp_utc": "2026-12-23T14:55:16Z",
+    "git_commit": "d289bf6-dirty",
+    "retriever": "bm25(k1=1.5,b=0.75)",
+    "gold_file": "gold_dev.csv",
+    "gold_sha256": "8ecea853a54ff46951410ccf983f1fa600b3f4871d572f60258645262ccba378",
+    "chunks_sha256": "183d4dc56f2f3ffbfdd406a279d0f75976dc3f9fbb5be98fdb6b57717c42e032",
+    "chunker_version": "1.2",
+    "n_chunks": 1378,
+    "python": "3.11.5",
+    "libraries": {
+      "rank-bm25": "0.2.2",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2"
+    }
+  },
+  "metrics": {
+    "hit@1": 0.4186046511627907,
+    "hit@3": 0.7209302325581395,
+    "hit@5": 0.813953488372093,
+    "hit@10": 0.8372093023255814,
+    "mrr@10": 0.584108527131783,
+    "doc_hit@5": 1.0,
+    "n_questions": 43
+  }
+}
