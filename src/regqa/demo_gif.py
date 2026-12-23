@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import io
+import re
 import subprocess
 import sys
 import time
@@ -116,6 +117,12 @@ class Recorder:
             self.page.wait_for_timeout(90)
             self.shot(ms)
 
+    def scroll_to(self, locator, top: int, steps: int = 5) -> None:
+        """Scroll smoothly until the element sits `top` pixels below the top of the window."""
+        box = locator.bounding_box()
+        if box is not None and abs(box["y"] - top) > 10:
+            self.scroll(box["y"] - top, steps=steps)
+
 
 def record(port: int = PORT, out: Path = OUT, answer_timeout_s: int = 180) -> Path:
     from playwright.sync_api import sync_playwright
@@ -161,15 +168,22 @@ def record(port: int = PORT, out: Path = OUT, answer_timeout_s: int = 180) -> Pa
         rec.frames += sample(waiting, MAX_WAIT_FRAMES)
         page.wait_for_timeout(600)
 
-        # 5. The answer, then the sources to verify
-        page.get_by_text("Sources to verify").scroll_into_view_if_needed()
-        rec.scroll(-260, steps=3)  # bring the question and the status into view
-        rec.shot(3200)
-        rec.scroll(380, steps=4)
-        rec.shot(3600)
+        # 5. The answer: question, status and topic at the top, the cited statements below
+        rec.scroll_to(sources, top=330, steps=4)
+        rec.shot(3000)
+        # 6. Answer and sources side by side
+        rec.scroll_to(sources, top=70, steps=5)
+        rec.shot(3000)
+        # 7. The cited passage itself, with the button that opens the PDF at the page
+        link = page.get_by_role("link", name=re.compile("source PDF")).first
+        if link.count():
+            rec.scroll_to(link, top=VIEWPORT["height"] - 200, steps=5)
+        else:
+            rec.scroll(400, steps=5)
+        rec.shot(4000)
         browser.close()
 
-    return build_gif(rec.frames, out)
+    return build_gif(rec.frames, out, colors=224)  # more colours: keeps the green status badge
 
 
 def main(argv: list[str] | None = None) -> int:
