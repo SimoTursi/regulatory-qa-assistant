@@ -101,6 +101,11 @@ router-plots:
 figures:
 	$(PY) -m regqa.report_figures all
 	$(PY) -m regqa.router_plots
+	$(PY) -m regqa.readme_gifs
+
+# Animated GIFs for the README, from the saved reports (no model, no API)
+readme-gifs:
+	$(PY) -m regqa.readme_gifs
 
 # Ask one question: make ask Q="Can we sign GMP records electronically in the EU?"
 ask:
