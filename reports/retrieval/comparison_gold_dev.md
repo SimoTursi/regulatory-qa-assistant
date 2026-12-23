@@ -6,6 +6,14 @@
 | embeddings(BAAI/bge-small-en-v1.5) | 0.442 | 0.628 | 0.721 | 0.791 | 0.553 | 0.930 | 31 of 43 |
 | hybrid_rrf(k=60: bm25(k1=1.5,b=0.75) + embeddings(BAAI/bge-small-en-v1.5)) | 0.581 | 0.698 | 0.744 | 0.907 | 0.665 | 0.977 | 32 of 43 |
 
+<!-- figures:start -->
+
+![hit@k by retriever](figures/retrieval_hit_at_k.png)
+
+![rank of the right passage](figures/retrieval_rank_buckets.png)
+
+<!-- figures:end -->
+
 Rank of the first relevant chunk per question (empty = not in the top 10):
 
 | qid | bm25 | embeddings | hybrid | question |

@@ -341,6 +341,9 @@ def main(argv: list[str] | None = None) -> int:
     md = summary_markdown(summary, meta)
     (REPORT_DIR / f"{stem}.md").write_text(md, "utf-8")
     print("\n" + md)
+    from regqa import report_figures  # figure embedded in the judge report
+
+    report_figures.judge_figures()
 
     sample_path = manual_review_path(generate.PROMPT_VERSION)
     if write_manual_sample(rows, passage_text, sample_path):

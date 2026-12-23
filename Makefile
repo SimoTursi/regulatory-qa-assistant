@@ -1,7 +1,7 @@
 PY := .venv/bin/python
 PIP := .venv/bin/pip
 
-.PHONY: help venv install lint format test ingest verify-data chunk embed index evaluate eval-retrieval eval-bm25 ask eval-answers eval-answers-smoke judge judge-agreement app all clean
+.PHONY: help venv install lint format test ingest verify-data chunk embed index evaluate eval-retrieval eval-bm25 ask eval-answers eval-answers-smoke judge judge-agreement router-data-smoke router-data router-data-report router-eval router-plots router-routing ask-router eval-answers-router figures app all clean
 
 help:
 	@echo "make install   create .venv and install pinned dependencies"
@@ -66,6 +66,41 @@ judge:
 
 judge-agreement:
 	$(PY) -m regqa.judge --agreement
+
+# Router question set (step 5a): questions written by the LLM from sampled chunks, then quality checks
+router-data-smoke:
+	$(PY) -m regqa.router_data generate --limit 2
+
+router-data:
+	$(PY) -m regqa.router_data generate
+
+router-data-report:
+	$(PY) -m regqa.router_data report
+
+# Router (steps 5b-5c): TF-IDF and embeddings, grouped cross-validation, report in reports/router/, model in models/
+router-eval:
+	$(PY) -m regqa.router evaluate --model all
+
+# Step 5d: retrieval on the gold dev set without vs with the router (no API, loads bge-small)
+router-routing:
+	$(PY) -m regqa.routing evaluate
+
+# One question with the router in front of the hybrid search (API call)
+ask-router:
+	$(PY) -m regqa.ask --router "$(Q)"
+
+# Answer evaluation with the router active (API calls, same questions as eval-answers)
+eval-answers-router:
+	$(PY) -m regqa.evaluate_answers --repeats 3 --router
+
+# Figures only, from the saved router report (no retraining)
+router-plots:
+	$(PY) -m regqa.router_plots
+
+# All report figures from saved results (no model, no API), embedded in the reports
+figures:
+	$(PY) -m regqa.report_figures all
+	$(PY) -m regqa.router_plots
 
 # Ask one question: make ask Q="Can we sign GMP records electronically in the EU?"
 ask:

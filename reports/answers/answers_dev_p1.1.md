@@ -2,6 +2,16 @@
 
 Model `claude-haiku-5-5`, prompt 1.1, retriever `hybrid_rrf(k=60: bm25(k1=1.5,b=0.75) + embeddings(BAAI/bge-small-en-v1.5))`, k = 5, run 20261223T165046Z, commit `db2fa81-dirty`. Shares are over all runs (questions × repeats).
 
+<!-- figures:start -->
+
+![outcomes of answerable questions](figures/answers_outcomes_p1.1.png)
+
+![refusals with and without retrieval](figures/answers_rag_vs_no_rag_p1.1.png)
+
+![prompt v1.0 vs v1.1](figures/answers_prompt_versions.png)
+
+<!-- figures:end -->
+
 | Measure | Result |
 |---|---|
 | Answerable: answered | 90% |

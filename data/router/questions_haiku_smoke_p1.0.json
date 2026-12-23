@@ -1,0 +1,15 @@
+{
+  "timestamp_utc": "2026-12-23T17:33:05Z",
+  "git_commit": "7b564d6-dirty",
+  "model": "claude-haiku-5-5",
+  "settings": {
+    "effort": "low",
+    "max_tokens": 2000
+  },
+  "prompt_version": "1.0",
+  "prompt_sha256": "b4764cd52de4ec3052d8bd30d7cbcae7a43dc9e860162f094d5970e2354533b5",
+  "seed": 42,
+  "chunks_per_topic": 2,
+  "n_chunks": 10,
+  "cost_usd_assumed_prices": 0.0036
+}

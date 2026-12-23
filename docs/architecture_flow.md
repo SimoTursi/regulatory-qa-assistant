@@ -3,8 +3,15 @@
 This is the reference picture of the system. Every later step is described as a change to this flow: what
 changes, what stays, which problems remain and which improvements are planned.
 
-Current version: **step 4b** (prompt v1.1 with a separate gaps list; answer evaluation on the dev set;
-faithfulness judge).
+Current version: **step 5d, measured**. The router can sit between live steps 1 and 2 (`--router`,
+optional). On the gold dev set it did not change retrieval, so the filter stays off: the router is used
+as a **topic label and out-of-scope warning** (decision 2026-12-23), shown in the app and logged.
+
+**Where we are**
+
+| 1 Requirements | 2 Documents | 3 Retrieval | 4 Answers | 5 Router | 6 App | 7 Validation | 8 Proposal |
+|---|---|---|---|---|---|---|---|
+| ✅ | ✅ | ✅ | ✅ | ✅ | ⏳ | ⏳ | ⏳ |
 
 There are two flows:
 - **A. Live flow**: what happens when a user asks a question (CLI today, app in step 6).
@@ -50,7 +57,7 @@ sequenceDiagram
 | # | Who | Input | What it does and how it "reasons" | Output |
 |---|---|---|---|---|
 | 1 | User | A need: "can we sign GMP records electronically in the EU?" | Phrases the question in their own words (not the document's) | Question text |
-| 2 | Our code | Question text | Passes it unchanged to retrieval; nothing is filtered yet (the router comes in step 5 of the plan) | Question text |
+| 2 | Our code | Question text | Without `--router`: passes it unchanged. With `--router` (step 5d): the embeddings router predicts a topic; if its confidence is ≥ 0.6, retrieval may only return that topic's documents; "out of scope" with confidence ≥ 0.6 only adds a warning | Question text (+ allowed documents, warning) |
 | 3 | Retrieval | Question + 1,378 chunks (embeddings cached on disk) | **BM25** scores chunks by shared words, weighting rare words more. **bge-small** turns the question into a 384-number vector (with the BGE query instruction) and compares it with every chunk vector by cosine similarity. **RRF** merges the two rankings using only positions: 1/(60 + rank) from each. No understanding of meaning beyond word overlap and topic similarity; no notion of EU vs US | The 5 best chunks with document, section, pages, score, rank |
 | 4 | Our code | Question + 5 chunks | Numbers the chunks P1..P5 (short IDs are copied more reliably than long chunk IDs); wraps each in a `<passage>` tag with its metadata; adds the fixed system prompt v1.1 (6 rules: use only the passages, cite every statement, decline if not covered, put what is missing in "gaps", stay close to the wording, do not decide) | System prompt + user prompt (passages + question) |
 | 5 | LLM | The prompt and the JSON schema; it sees only the 5 passages, not the other chunks, the links or the scores | Thinks first (hidden, but billed). Decides whether the passages answer the question; picks the relevant sentences and rewrites them as short statements close to the passage; attaches the passage IDs; lists what the passages do not cover | JSON: `status` (answered / not_covered), `statements` [text + citations], `gaps` [text] |
@@ -108,20 +115,26 @@ with its own wording. Its figures are an upper bound until J3 measures agreement
 
 ## Evolution log
 
-Each step records its effect on the flow. Numbers only from runs actually made.
+One row per step: what changed in the flow and the result in plain words. Numbers only from runs
+actually made; the details are in the linked report.
 
-| Step | What changes in the flow | What stays | Problems found | Improvements planned |
-|---|---|---|---|---|
-| 3 · retrieval | Steps 2–3 built: BM25, embeddings, hybrid (default) | — | Synonyms and acronyms (BM25); topic dilution in multi-section chunks (embeddings); no notion of jurisdiction. Hybrid on 43 dev questions: right passage in top 5 for 32, in top 10 for 39 | Reranker, smaller chunks, metadata filter, router |
-| 4a · generation | Steps 4–9 built: prompt v1.0, structured output, code-side validation, audit log, CLI | Retrieval as in step 3 | "Can we sign GMP records electronically in the EU?": EU Annex 11 section 14 not retrieved, so the answer can only use FDA or say "not covered"; the same input gave `answered` once and `not_covered` twice (no temperature setting on this model) | Measure in 4b: citation correctness, faithfulness, refusals, repeated runs, no-retrieval baseline |
-| 4b · answer evaluation (part 1) | Evaluation flow E1–E3 built; live flow unchanged | Prompt v1.0, hybrid retriever, k = 5 | 0 invented citations in 168 runs. The LLM never declined when the gold passage was retrieved; all 9 wrong refusals came after a retrieval miss (step 3). 6 runs blocked because the prompt asks to state what is *not* covered (rule 3) while every statement must cite a passage (rule 2): a conflict in our prompt, step 4. Same status in all 3 repeats for 49 of 56 questions. Without retrieval the same model answered 7 of 13 unanswerable questions from memory, with no verifiable source | Prompt v1.1 with a separate uncited "gaps" field; faithfulness judge (part 2); fix retrieval misses (spec-01, spec-02, pv-04, gmp-04) |
-| 4b · prompt v1.1 | Step 4: prompt rules and output schema get a separate "gaps" list (what the passages do not cover, no citation); step 7 shows gaps as warnings | Retrieval, validation rules, audit log | Same 168 dev runs: 0 blocked answers (v1.0: 6), same status in all repeats for 54 of 56 questions (v1.0: 49), answered with the gold citation 96 of 129 (v1.0: 94). Wrong refusals after a retrieval miss rose from 9 to 13 (gmp-03 and spec-01 now always declined). The model adds at least one gap to 89 of 117 answers, some of them trivial | Faithfulness judge (part 2); ask for material gaps only; fix retrieval misses |
-| 4b · judge (part 2) | Evaluation flow J1–J3 built; live flow unchanged | Everything in flow A | Haiku judge on repeat 1 of run 20261223T165046Z: 39 answers, 199 statements, 169 supported, 30 partially supported, 0 not supported; every statement supported in 19 of 39 answers. Same model as the writer, so an upper bound. Human review (J2) deliberately left empty for now: the sample file and `make judge-agreement` are ready, so at validation time it can be measured how often the judge and the human reviewer agree | Fill J2 and run J3 during validation (step 7) |
-| 4c · local backend (hook only) | Live step 5: the LLM actor can be Haiku (API, default) or a local model served by Ollama, chosen with `LLM_BACKEND` in `.env`. Same prompt, schema, validation and audit log; the log records which backend answered | Everything else in flow A | Not run or evaluated here: a 3B model needs about 2–3 GB of free RAM and is slow on the 8 GB development laptop. Small local models are expected to break the schema and citation rules more often; the code turns that into a logged error, never a hidden answer | Evaluate on a machine with enough memory, with the same `make eval-answers` |
+| Step | Change to the flow | Result in plain words | Details |
+|---|---|---|---|
+| 3 · retrieval | Live steps 2–3 built: BM25, embeddings, hybrid (default) | Right passage in the top 5 for 32 of 43 questions, in the top 10 for 39. Weak on synonyms and on EU vs US | [report](../reports/retrieval/retrieval_comparison.md) |
+| 4a · generation | Live steps 4–9 built: prompt, JSON answer, citation checks, audit log, CLI | Works end to end. The same question can get a different status across runs (no temperature setting) | — |
+| 4b · evaluation | Offline flow E1–E3 built | 0 invented citations in 168 answers. Every wrong refusal came after a retrieval miss. With retrieval 97% of unanswerable questions are declined, without it 38% | [report](../reports/answers/answers_dev_p1.1.md) |
+| 4b · prompt v1.1 | Live step 4: a separate "gaps" list for what the passages do not cover | Blocked answers 6 → 0; questions with the same status in all repeats 49 → 54 of 56 | [report](../reports/answers/answers_dev_p1.1.md) |
+| 4b · judge | Offline steps J1–J3 built | 169 of 199 statements supported, 30 partly, 0 not. Same model as the writer, so an upper bound; the human check (J2) is left for step 7 | [report](../reports/answers/judge_p1.1.md) |
+| 4c · local LLM | Live step 5 can use a local model (Ollama) instead of Haiku, via `LLM_BACKEND` | Hook only: not run or evaluated on the 8 GB laptop | — |
+| 5a · router data | Offline: 547 labelled questions (Haiku writes them from chunks; 60 out-of-scope written by hand) | About 100 per topic. Questions copy fewer words from the passage than the gold set (0.45 vs 0.67), so the test is not too easy | [report](../reports/router/dataset_report.md) |
+| 5b · router TF-IDF | Offline: word counts + logistic regression, tested on documents never seen | 369 of 547 right (macro-F1 0.68; guessing gives 0.11). Flags 24 valid questions as out of scope | [report](../reports/router/router_tfidf_logreg.md) |
+| 5c · router embeddings | Offline: sentence embeddings + logistic regression, same test | 397 of 547 right (0.74) and only 6 valid questions flagged out of scope. But 37 of 47 gold questions right vs 42 with TF-IDF (those often name a document or regulator) | [report](../reports/router/router_comparison.md) |
+| 5c · combined router | Offline: average of the two routers' probabilities | 395 of 547 (embeddings 397), 39 of 47 gold questions (37), 11 valid questions flagged out of scope (6). Rule fixed before the run not met: **embeddings router chosen for 5d** | [report](../reports/router/router_comparison.md) |
+| 5d · router in the flow | Live step 2: confident router (≥ 0.6, fixed from cross-validation) limits search to one topic; out of scope = warning only | No change: right passage in the top 5 for 32 of 43 with or without it. 19 questions filtered (18 right topic, 1 wrong, already a miss); the misses are inside the right topic (wrong document of the same topic), so a topic filter cannot fix them. Out-of-scope warning on 3 of 4 off-topic questions, 0 on the 43 valid ones | [report](../reports/router/routing_retrieval.md) |
 
 ## Planned changes to the flow
 
 | Step | Where in the flow | Change |
 |---|---|---|
-| 5 | Between live steps 1 and 2 | New actor: question router (topic label, out-of-scope flag, retrieval filter) |
-| 6 | Live steps 1 and 9 | Streamlit app replaces the CLI; feedback buttons added to the log |
+| 6 | Live steps 1, 2 and 9 | Streamlit app replaces the CLI; router label and out-of-scope warning shown; feedback buttons added to the log |
+| 7 | Evaluation flow J2–J3 | Human check of the judge; final test on questions written by Simone |

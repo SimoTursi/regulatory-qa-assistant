@@ -237,6 +237,9 @@ def main(argv: list[str] | None = None) -> int:
         out = REPORT_DIR / f"comparison_{args.gold.stem}.md"
         out.write_text(comparison_markdown(summaries, ranks, display, args.gold.name), "utf-8")
         print(f"\nComparison -> {out.relative_to(PROJECT_ROOT)}")
+        from regqa import report_figures  # figures embedded in the comparison reports
+
+        report_figures.retrieval_figures()
     print(f"Per-question details -> {REPORT_DIR.relative_to(PROJECT_ROOT)}/")
     return 0
 

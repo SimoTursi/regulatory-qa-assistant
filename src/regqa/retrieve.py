@@ -116,13 +116,16 @@ class EmbeddingRetriever:
         return top_k(self.chunks, self.scores(query), k)
 
     @classmethod
-    def from_cache(cls, chunks: pd.DataFrame, model_name: str | None = None):
-        """Load the cached chunk embeddings and the model used to embed questions."""
+    def from_cache(cls, chunks: pd.DataFrame, model_name: str | None = None, model=None):
+        """Load the cached chunk embeddings and the model used to embed questions.
+
+        `model` can be an already loaded copy (the router shares it: one copy in memory).
+        """
         from regqa import embed
 
         model_name = model_name or embed.model_name_from_env()
         vectors = embed.load_embeddings(model_name)
-        model = embed.load_model(model_name)
+        model = model if model is not None else embed.load_model(model_name)
 
         def encode_query(query: str) -> np.ndarray:
             return embed.encode(model, [embed.query_text(query, model_name)])[0]

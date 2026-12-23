@@ -270,10 +270,12 @@ def run_evaluation(
 ) -> tuple[pd.DataFrame, pd.DataFrame | None]:
     # Retrieval once per question, in the main thread (deterministic, and keeps the embedding
     # model out of the worker threads).
-    passages = {
-        q.qid: retriever.search(q.question, k=k).reset_index(drop=True)
-        for q in questions.itertuples()
-    }
+    passages, routing = {}, {}
+    for q in questions.itertuples():
+        passages[q.qid] = retriever.search(q.question, k=k).reset_index(drop=True)
+        decision = getattr(retriever, "last_decision", None)  # set only with the router (5d)
+        if decision is not None:
+            routing[q.qid] = decision.to_dict()
     jobs = [(q, rep) for q in questions.itertuples() for rep in range(1, repeats + 1)]
 
     def call(job):
@@ -284,6 +286,8 @@ def run_evaluation(
     with ThreadPoolExecutor(max_workers=workers) as pool:
         for i, (q, rep, record) in enumerate(pool.map(call, jobs), start=1):
             context = {"source": "evaluation", "run_id": run_id, "qid": q.qid, "repeat": rep}
+            if q.qid in routing:
+                context["routing"] = routing[q.qid]
             audit.append(audit.build_entry(record, retriever.name, backend, context), log_path)
             rows.append(score_run(q, record, rep))
             print(f"  [{i}/{len(jobs)}] {q.qid} #{rep}: {record.status}")
@@ -328,6 +332,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--no-baseline", action="store_true")
     parser.add_argument("--yes", action="store_true", help="skip the cost confirmation")
+    parser.add_argument("--router", action="store_true", help="hybrid search + topic router (5d)")
     args = parser.parse_args(argv)
 
     questions = load_questions()
@@ -345,7 +350,12 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     run_id = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-    retriever = build_retriever(DEFAULT_RETRIEVER)
+    if args.router:
+        from regqa.routing import build_routed_retriever
+
+        retriever = build_routed_retriever()
+    else:
+        retriever = build_retriever(DEFAULT_RETRIEVER)
     runs, base = run_evaluation(
         questions, retriever, backend, args.repeats, args.k, not args.no_baseline, run_id=run_id
     )
@@ -370,7 +380,11 @@ def main(argv: list[str] | None = None) -> int:
 
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
     # The prompt version is in the file name, so runs of different prompts can be compared.
-    stem = f"answers_dev_p{generate.PROMPT_VERSION}" + ("_smoke" if args.limit else "")
+    stem = (
+        f"answers_dev_p{generate.PROMPT_VERSION}"
+        + ("_router" if args.router else "")
+        + ("_smoke" if args.limit else "")
+    )
     runs.to_csv(REPORT_DIR / f"{stem}_runs.csv", index=False)
     if base is not None:
         base.to_csv(REPORT_DIR / f"{stem}_baseline_no_retrieval.csv", index=False)
@@ -381,6 +395,9 @@ def main(argv: list[str] | None = None) -> int:
     (REPORT_DIR / f"{stem}.md").write_text(md, "utf-8")
     print("\n" + md)
     print(f"Reports -> {REPORT_DIR.relative_to(PROJECT_ROOT)}/{stem}.*")
+    from regqa import report_figures  # figures embedded in the latest full report
+
+    report_figures.answers_figures()
     return 0
 
 

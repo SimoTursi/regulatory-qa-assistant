@@ -4,6 +4,14 @@
 It ranks the right passage first in 25 of 43 dev questions (BM25: 18) and finds it in the top 10 in 39 of 43
 (BM25: 36). At top 5 it finds 3 fewer than BM25 (32 vs 35), a difference within the noise of a 43-question set.
 
+<!-- figures:start -->
+
+![hit@k by retriever](figures/retrieval_hit_at_k.png)
+
+![rank of the right passage](figures/retrieval_rank_buckets.png)
+
+<!-- figures:end -->
+
 ## Setup
 
 | Item | Value |

@@ -2,6 +2,12 @@
 
 Judge `claude-haiku-5-5` (effort high), judge prompt 1.0, repeat 1 only, commit `74fc064-dirty`. The judge is the same model that wrote the answers: treat these figures as an upper bound until the manual review measures agreement.
 
+<!-- figures:start -->
+
+![judge verdicts](figures/judge_verdicts_p1.1.png)
+
+<!-- figures:end -->
+
 | Measure | Result |
 |---|---|
 | Answers judged | 39 |
