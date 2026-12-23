@@ -1,0 +1,29 @@
+# Pinned versions for reproducibility (Python 3.11, macOS arm64).
+# Install: make install   (or: pip install -r requirements.txt && pip install -e .)
+
+# --- LLM API ---
+anthropic==2.25.0
+python-dotenv==1.2.4
+
+# --- Ingest ---
+requests==2.34.2
+pypdf==7.4.2
+
+# --- Retrieval and ML ---
+numpy==2.4.6
+pandas==3.1.2
+pyarrow==26.0.1
+rank-bm25==0.2.2
+scikit-learn==1.9.1
+sentence-transformers==6.3.0
+torch==2.16.0
+
+# --- App and notebooks ---
+streamlit==1.69.0
+matplotlib==3.11.2
+ipykernel==7.4.0
+tqdm==4.70.2
+
+# --- Dev ---
+pytest==9.2.0
+ruff==0.17.8
