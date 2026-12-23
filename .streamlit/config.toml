@@ -1,0 +1,32 @@
+# Streamlit settings for the app (read when `make app` is run from the repo root).
+[browser]
+# Streamlit sends anonymous usage statistics by default: off, nothing leaves the machine
+# except the API call to the language model (NFR-06).
+gatherUsageStats = false
+
+[server]
+# Only this computer can open the app.
+address = "localhost"
+
+[client]
+# Hide developer items in the top-right menu: the app should read like a website.
+toolbarMode = "minimal"
+
+# A calm document-like look: ink-blue on white, serif headings (Source Serif, bundled with
+# Streamlit, so no font is fetched from the internet), cool grey-blue bands for sections.
+[theme]
+base = "light"
+primaryColor = "#1d63b8"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f1f5fa"
+textColor = "#14213d"
+linkColor = "#1d63b8"
+borderColor = "#d6e0ec"
+showWidgetBorder = true
+baseRadius = "0.5rem"
+buttonRadius = "0.5rem"
+font = "sans-serif"
+headingFont = "serif"
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+paddingTop = "1rem"
+chartCategoricalColors = ["#1d63b8", "#f47230", "#2e9e6b", "#8b5cf6", "#d4a017"]

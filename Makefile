@@ -106,8 +106,9 @@ figures:
 ask:
 	$(PY) -m regqa.ask "$(Q)"
 
+# Streamlit demo app on http://localhost:8501 (loads bge-small once; each question = 1 API call)
 app:
-	@echo "TODO (step 6): streamlit run app/streamlit_app.py"
+	$(PY) -m streamlit run app/streamlit_app.py
 
 all: ingest chunk index evaluate
 

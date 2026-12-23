@@ -3,7 +3,8 @@
 This is the reference picture of the system. Every later step is described as a change to this flow: what
 changes, what stays, which problems remain and which improvements are planned.
 
-Current version: **step 5d, measured**. The router can sit between live steps 1 and 2 (`--router`,
+Current version: **step 6, app written** (Streamlit screen over the same flow; waiting for the first
+run). Since step 5d the router can sit between live steps 1 and 2 (`--router`,
 optional). On the gold dev set it did not change retrieval, so the filter stays off: the router is used
 as a **topic label and out-of-scope warning** (decision 2026-12-23), shown in the app and logged.
 
@@ -11,7 +12,7 @@ as a **topic label and out-of-scope warning** (decision 2026-12-23), shown in th
 
 | 1 Requirements | 2 Documents | 3 Retrieval | 4 Answers | 5 Router | 6 App | 7 Validation | 8 Proposal |
 |---|---|---|---|---|---|---|---|
-| ✅ | ✅ | ✅ | ✅ | ✅ | ⏳ | ⏳ | ⏳ |
+| ✅ | ✅ | ✅ | ✅ | ✅ | 🔶 written | ⏳ | ⏳ |
 
 There are two flows:
 - **A. Live flow**: what happens when a user asks a question (CLI today, app in step 6).
@@ -23,7 +24,7 @@ There are two flows:
 | Actor | What it is | Where it runs |
 |---|---|---|
 | **User** | A regulatory affairs or clinical operations specialist | — |
-| **Our code** | Orchestrates the steps and checks the language model (`src/regqa/ask.py`, `generate.py`, `audit.py`) | Local machine |
+| **Our code** | Orchestrates the steps and checks the language model (`src/regqa/ask.py` or the app `app/streamlit_app.py` + `app_logic.py`, `generate.py`, `audit.py`) | Local machine |
 | **Retrieval** | BM25 keyword search + `bge-small-en-v1.5` embeddings, fused with Reciprocal Rank Fusion (`retrieve.py`) | Local machine |
 | **LLM** | Claude Haiku 5.5 through the Anthropic API, behind a swappable interface | Anthropic servers |
 | **Evaluator** (offline) | Asks the dev questions automatically and scores the answers (`evaluate_answers.py`) | Local machine |
@@ -132,9 +133,10 @@ actually made; the details are in the linked report.
 | 5c · combined router | Offline: average of the two routers' probabilities | 395 of 547 (embeddings 397), 39 of 47 gold questions (37), 11 valid questions flagged out of scope (6). Rule fixed before the run not met: **embeddings router chosen for 5d** | [report](../reports/router/router_comparison.md) |
 | 5d · router in the flow | Live step 2: confident router (≥ 0.6, fixed from cross-validation) limits search to one topic; out of scope = warning only | No change: right passage in the top 5 for 32 of 43 with or without it. 19 questions filtered (18 right topic, 1 wrong, already a miss); the misses are inside the right topic (wrong document of the same topic), so a topic filter cannot fix them. Out-of-scope warning on 3 of 4 off-topic questions, 0 on the 43 valid ones | [report](../reports/router/routing_retrieval.md) |
 
+| 6 · app | Live steps 1 and 9 on one page: life-science areas covered, example questions, question box, topic label and off-topic warning, cited answer next to the passages ("open PDF at this page"), Useful / Not useful feedback in `logs/feedback.jsonl` linked to the audit entry; GitHub link | *To fill after the first run (`make app`)* | — |
+
 ## Planned changes to the flow
 
 | Step | Where in the flow | Change |
 |---|---|---|
-| 6 | Live steps 1, 2 and 9 | Streamlit app replaces the CLI; router label and out-of-scope warning shown; feedback buttons added to the log |
 | 7 | Evaluation flow J2–J3 | Human check of the judge; final test on questions written by Simone |
