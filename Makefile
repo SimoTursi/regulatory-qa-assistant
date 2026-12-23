@@ -1,7 +1,7 @@
 PY := .venv/bin/python
 PIP := .venv/bin/pip
 
-.PHONY: help venv install lint format test ingest verify-data chunk embed index evaluate eval-retrieval eval-bm25 ask eval-answers eval-answers-smoke app all clean
+.PHONY: help venv install lint format test ingest verify-data chunk embed index evaluate eval-retrieval eval-bm25 ask eval-answers eval-answers-smoke judge judge-agreement app all clean
 
 help:
 	@echo "make install   create .venv and install pinned dependencies"
@@ -59,6 +59,13 @@ eval-answers-smoke:
 
 eval-answers:
 	$(PY) -m regqa.evaluate_answers --repeats 3
+
+# Faithfulness judge on the latest evaluation run, then agreement with the manual review
+judge:
+	$(PY) -m regqa.judge
+
+judge-agreement:
+	$(PY) -m regqa.judge --agreement
 
 # Ask one question: make ask Q="Can we sign GMP records electronically in the EU?"
 ask:

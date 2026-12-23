@@ -227,3 +227,69 @@ def test_audit_log_appends_and_never_overwrites(tmp_path):
 def test_audit_entry_contains_no_credentials(monkeypatch):
     monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-secret-value")
     assert "sk-ant-secret-value" not in json.dumps(make_entry())
+
+
+# --- Ollama backend (local variant; tested with a fake server response, no Ollama needed) -------
+def ollama_with(reply: dict):
+    sent = {}
+
+    def fake_post(url, payload):
+        sent["url"], sent["payload"] = url, payload
+        return reply
+
+    return generate.OllamaBackend(
+        model="llama3.2:3b", host="http://ollama:11434/", post=fake_post
+    ), sent
+
+
+def test_ollama_sends_the_schema_and_fixed_sampling():
+    content = '{"status": "not_covered", "statements": [], "gaps": []}'
+    backend, sent = ollama_with({"message": {"content": content}, "done_reason": "stop"})
+    backend.generate("system rules", "the question")
+    payload = sent["payload"]
+    assert sent["url"] == "http://ollama:11434/api/chat"
+    assert payload["format"] == generate.ModelAnswer.model_json_schema()
+    assert payload["options"]["temperature"] == 0 and payload["options"]["seed"] == 42
+    assert [m["role"] for m in payload["messages"]] == ["system", "user"]
+    assert payload["stream"] is False
+
+
+def test_ollama_answer_is_parsed_and_counted():
+    content = (
+        '{"status": "answered", "statements": [{"text": "X.", "citations": ["P1"]}], "gaps": []}'
+    )
+    backend, _ = ollama_with(
+        {
+            "model": "llama3.2:3b",
+            "message": {"content": content},
+            "done_reason": "stop",
+            "prompt_eval_count": 1200,
+            "eval_count": 40,
+        }
+    )
+    result = backend.generate("s", "u")
+    assert result.error == "" and result.answer.statements[0].citations == ["P1"]
+    assert (result.backend, result.input_tokens, result.output_tokens) == ("ollama", 1200, 40)
+
+
+def test_ollama_cut_off_or_broken_output_becomes_an_error():
+    cut, _ = ollama_with({"message": {"content": '{"status": "ans'}, "done_reason": "length"})
+    assert cut.generate("s", "u").answer is None
+    broken, _ = ollama_with({"message": {"content": '{"status": "maybe"}'}, "done_reason": "stop"})
+    result = broken.generate("s", "u")
+    assert result.answer is None and "schema" in result.error
+
+
+def test_ollama_errors_flow_into_a_normal_error_record():
+    def no_server(url, payload):
+        raise ConnectionError("Ollama is not reachable")
+
+    backend = generate.OllamaBackend(post=no_server)
+    record = generate.answer_from_passages("q?", toy_passages(), backend)
+    assert record.status == "error" and "not reachable" in record.llm.error
+
+
+def test_get_backend_builds_ollama_without_contacting_it(monkeypatch):
+    monkeypatch.setenv("OLLAMA_MODEL", "qwen2.5:3b")
+    backend = generate.get_backend("ollama")
+    assert backend.name == "ollama" and backend.model == "qwen2.5:3b"

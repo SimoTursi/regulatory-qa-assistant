@@ -9,7 +9,8 @@ Flow for one question:
    "not_covered" answer must have no statements (FR-04). The model is never trusted on this.
 
 The model sits behind a small interface (`LLMBackend`) so it can be swapped: the Anthropic
-API now, a local Ollama model later (FR-10, NFR-07). Tests use a fake backend.
+API (default) or a local Ollama model (optional, LLM_BACKEND=ollama; FR-10, NFR-07). Tests use
+a fake backend.
 """
 
 from __future__ import annotations
@@ -80,7 +81,7 @@ class ModelAnswer(BaseModel):
 # --- Backends ------------------------------------------------------------------------------------
 @dataclass
 class LLMResult:
-    answer: ModelAnswer | None  # None if the model refused or the output was unusable
+    answer: BaseModel | None  # parsed output (ModelAnswer by default); None if unusable
     stop_reason: str
     model: str
     backend: str
@@ -95,7 +96,9 @@ class LLMBackend(Protocol):
     model: str
     settings: dict
 
-    def generate(self, system: str, user: str) -> LLMResult: ...
+    def generate(
+        self, system: str, user: str, output_format: type[BaseModel] = ...
+    ) -> LLMResult: ...
 
 
 class AnthropicBackend:
@@ -115,14 +118,17 @@ class AnthropicBackend:
         self.settings = {"effort": effort, "max_tokens": max_tokens}
         self.client = anthropic.Anthropic(timeout=60.0, max_retries=2)
 
-    def generate(self, system: str, user: str) -> LLMResult:
+    def generate(
+        self, system: str, user: str, output_format: type[BaseModel] = ModelAnswer
+    ) -> LLMResult:
+        """One call; the output must follow `output_format` (the answer schema by default)."""
         response = self.client.messages.parse(
             model=self.model,
             max_tokens=self.settings["max_tokens"],
             system=system,
             messages=[{"role": "user", "content": user}],
             output_config={"effort": self.settings["effort"]},
-            output_format=ModelAnswer,
+            output_format=output_format,
         )
         result = LLMResult(
             answer=None,
@@ -143,11 +149,103 @@ class AnthropicBackend:
         return result
 
 
+class OllamaBackend:
+    """A local model served by Ollama: the "data stays on your machine" variant (FR-10, NFR-07).
+
+    Optional and not evaluated in this project: a 3B model needs about 2-3 GB of free RAM and is
+    slow on an 8 GB laptop. Anyone with the hardware can install Ollama, run
+    `ollama pull llama3.2:3b` and set LLM_BACKEND=ollama: the prompt, the schema, the citation
+    checks and the audit log stay exactly the same; only this class changes.
+
+    Ollama's /api/chat accepts a JSON schema in `format` and constrains the output to it, so the
+    same Pydantic schema is used as with the API. Unlike Haiku, temperature and seed can be fixed.
+    Standard library only (urllib), so no extra dependency is installed for an optional feature.
+    """
+
+    name = "ollama"
+
+    def __init__(
+        self,
+        model: str | None = None,
+        host: str | None = None,
+        num_ctx: int = 8192,
+        timeout_s: float = 300.0,
+        post=None,
+    ):
+        self.model = model or os.getenv("OLLAMA_MODEL", "llama3.2:3b")
+        self.host = (host or os.getenv("OLLAMA_HOST", "http://localhost:11434")).rstrip("/")
+        # num_ctx: Ollama's default context is small; 5 passages + rules need about 4-6k tokens.
+        self.settings = {"temperature": 0, "seed": 42, "num_ctx": num_ctx}
+        self.timeout_s = timeout_s
+        self._post = post or self._http_post  # injectable, so tests need no server
+
+    def _http_post(self, url: str, payload: dict) -> dict:
+        import json
+        import urllib.error
+        import urllib.request
+
+        request = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=self.timeout_s) as response:
+                return json.loads(response.read().decode("utf-8"))
+        except urllib.error.URLError as exc:
+            raise ConnectionError(
+                f"Ollama is not reachable at {self.host}: install it, run `ollama serve` "
+                f"and `ollama pull {self.model}` ({exc})"
+            ) from exc
+
+    def generate(
+        self, system: str, user: str, output_format: type[BaseModel] = ModelAnswer
+    ) -> LLMResult:
+        from pydantic import ValidationError
+
+        data = self._post(
+            f"{self.host}/api/chat",
+            {
+                "model": self.model,
+                "messages": [
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": user},
+                ],
+                "format": output_format.model_json_schema(),
+                "stream": False,
+                "options": self.settings,
+            },
+        )
+        stop = str(data.get("done_reason", ""))
+        result = LLMResult(
+            answer=None,
+            stop_reason=stop,
+            model=str(data.get("model", self.model)),
+            backend=self.name,
+            input_tokens=int(data.get("prompt_eval_count", 0)),
+            output_tokens=int(data.get("eval_count", 0)),
+        )
+        if stop != "stop":  # e.g. "length": the JSON may be cut off
+            result.error = f"unexpected done_reason {stop!r}"
+            return result
+        try:
+            result.answer = output_format.model_validate_json(data["message"]["content"])
+        except (KeyError, ValidationError) as exc:  # small models break the schema more often
+            result.error = f"output does not match the schema: {exc}"
+        return result
+
+
+BACKENDS = ("anthropic", "ollama")
+
+
 def get_backend(name: str | None = None) -> LLMBackend:
+    """The backend named in LLM_BACKEND (.env); the API by default."""
     name = name or os.getenv("LLM_BACKEND", "anthropic")
     if name == "anthropic":
         return AnthropicBackend()
-    raise ValueError(f"Unknown LLM backend {name!r} (Ollama comes in step 4c)")
+    if name == "ollama":
+        return OllamaBackend()
+    raise ValueError(f"Unknown LLM backend {name!r}; choose one of {BACKENDS}")
 
 
 # --- Prompt -----------------------------------------------------------------------------------
