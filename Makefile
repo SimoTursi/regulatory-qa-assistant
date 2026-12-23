@@ -1,7 +1,7 @@
 PY := .venv/bin/python
 PIP := .venv/bin/pip
 
-.PHONY: help venv install lint format test ingest verify-data chunk embed index evaluate eval-retrieval eval-bm25 ask app all clean
+.PHONY: help venv install lint format test ingest verify-data chunk embed index evaluate eval-retrieval eval-bm25 ask eval-answers eval-answers-smoke app all clean
 
 help:
 	@echo "make install   create .venv and install pinned dependencies"
@@ -52,6 +52,13 @@ eval-retrieval:
 
 eval-bm25:
 	$(PY) -m regqa.evaluate --retriever bm25
+
+# Answer evaluation (calls the API; asks for confirmation with the estimated cost first)
+eval-answers-smoke:
+	$(PY) -m regqa.evaluate_answers --limit 3 --repeats 1
+
+eval-answers:
+	$(PY) -m regqa.evaluate_answers --repeats 3
 
 # Ask one question: make ask Q="Can we sign GMP records electronically in the EU?"
 ask:

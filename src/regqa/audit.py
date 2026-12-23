@@ -23,11 +23,15 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 AUDIT_LOG = PROJECT_ROOT / "logs" / "audit.jsonl"
 
 
-def build_entry(record: generate.AnswerRecord, retriever_name: str, backend) -> dict:
+def build_entry(
+    record: generate.AnswerRecord, retriever_name: str, backend, context: dict | None = None
+) -> dict:
+    """`context` tags the entry, e.g. {"source": "evaluation", "qid": "gcp-01", "repeat": 2}."""
     llm = record.llm
     validation = record.validation
     return {
         "entry_id": str(uuid.uuid4()),
+        "context": context or {"source": "cli"},
         "timestamp_utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
         "question": record.question,
         "retriever": retriever_name,

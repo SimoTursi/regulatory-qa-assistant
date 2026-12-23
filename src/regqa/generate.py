@@ -26,7 +26,11 @@ from typing import Literal, Protocol
 import pandas as pd
 from pydantic import BaseModel, Field
 
-PROMPT_VERSION = "1.0"
+# 1.0: first version.
+# 1.1: things the passages do not cover go in a separate "gaps" list without citations. In 1.0,
+#      rule 3 asked for such a sentence as a statement while rule 2 required a citation for every
+#      statement, so 6 of 168 dev runs were blocked by validation (reports/answers, run 20261223T162907Z).
+PROMPT_VERSION = "1.1"
 SOURCES_CSV = Path(__file__).resolve().parents[2] / "data" / "sources.csv"
 NOT_COVERED = "The provided documents do not cover this."
 DISCLAIMER = (
@@ -46,12 +50,14 @@ that support it, such as ["P2"] or ["P1", "P4"]. Cite only IDs that appear in th
 3. If the passages do not contain the information needed to answer, set status to "not_covered" \
 and return no statements. Do this also when the passages are only loosely related, or when the \
 question asks for something the documents cannot answer (for example legal advice or a decision \
-about a specific product). A partial answer is acceptable only if every statement is supported; \
-then say in a statement what the passages do not cover.
-4. Keep the wording close to the passage. Do not add numbers, deadlines or conditions that are \
+about a specific product). A partial answer is acceptable only if every statement is supported.
+4. Put what the passages do not cover in the "gaps" list, one short sentence each, without \
+citations (for example "The passages do not give a retention period in years."). Never put such \
+sentences in the statements. Leave gaps empty if the answer is complete or status is not_covered.
+5. Keep the wording close to the passage. Do not add numbers, deadlines or conditions that are \
 not in the passage. Mention which document a requirement comes from when documents differ \
 (for example EU versus US).
-5. Do not give the final decision: the specialist decides. The app shows this notice to the user: \
+6. Do not give the final decision: the specialist decides. The app shows this notice to the user: \
 "{DISCLAIMER}"
 """
 
@@ -66,6 +72,9 @@ class ModelAnswer(BaseModel):
     status: Literal["answered", "not_covered"]
     # Required (no default): structured outputs work most reliably when every field is required.
     statements: list[Statement] = Field(description="Empty list when status is not_covered")
+    gaps: list[str] = Field(
+        description="What the passages do not cover; no citations; may be empty"
+    )
 
 
 # --- Backends ------------------------------------------------------------------------------------
@@ -227,6 +236,7 @@ class AnswerRecord:
     llm: LLMResult
     validation: Validation | None
     latency_s: float
+    gaps: list[str] = field(default_factory=list)  # what the passages do not cover (v1.1)
 
     def render(self) -> str:
         """Plain-text answer with citations resolved to document, section and page."""
@@ -239,6 +249,8 @@ class AnswerRecord:
         for st in self.statements:
             refs = "; ".join(self.citation_label(c) for c in st.citations)
             lines.append(f"- {st.text} [{refs}]")
+        for gap in self.gaps:
+            lines.append(f"- Not covered by the retrieved passages: {gap}")
         return "\n".join(lines)
 
     def citation_label(self, pid: str) -> str:
@@ -248,20 +260,33 @@ class AnswerRecord:
 
 
 def answer_question(question: str, retriever, backend: LLMBackend, k: int = 5) -> AnswerRecord:
+    """Retrieve the top-k passages, then answer from them (flow steps 2-7)."""
     started = time.perf_counter()
     passages = retriever.search(question, k=k).reset_index(drop=True)
+    record = answer_from_passages(question, passages, backend)
+    record.latency_s = round(time.perf_counter() - started, 3)
+    return record
+
+
+def answer_from_passages(
+    question: str, passages: pd.DataFrame, backend: LLMBackend
+) -> AnswerRecord:
+    """Generate and validate an answer from passages already retrieved (flow steps 4-7)."""
+    started = time.perf_counter()
+    passages = passages.reset_index(drop=True)
     id_map = passage_ids(passages)
     try:
         llm = backend.generate(SYSTEM_PROMPT, build_user_prompt(question, passages))
     except Exception as exc:  # network, auth, rate limit: logged, never hidden
         llm = LLMResult(None, "exception", backend.model, backend.name, error=repr(exc))
 
-    validation, statements = None, []
+    validation, statements, gaps = None, [], []
     if llm.answer is None:
         status = "error"
     else:
         validation = validate(llm.answer, set(id_map))
         statements = llm.answer.statements
+        gaps = llm.answer.gaps
         status = llm.answer.status if validation.ok else "invalid"
     return AnswerRecord(
         question=question,
@@ -272,4 +297,28 @@ def answer_question(question: str, retriever, backend: LLMBackend, k: int = 5) -
         llm=llm,
         validation=validation,
         latency_s=round(time.perf_counter() - started, 3),
+        gaps=gaps,
     )
+
+
+# --- Baseline without retrieval ------------------------------------------------------------------
+# Same model and output format, but no passages: the model answers from its own knowledge.
+# Used only in the evaluation, to show what retrieval adds (verifiable sources, refusals).
+NO_RAG_PROMPT_VERSION = "1.1"  # 1.1: says to leave the new "gaps" field empty
+NO_RAG_SYSTEM_PROMPT = """You answer questions from regulatory affairs and clinical operations \
+specialists in the pharmaceutical industry, from your own knowledge of EMA, FDA, ICH and European \
+Commission guidance. No documents are provided.
+
+Rules:
+1. Split the answer into short statements. Leave the citations list empty: there are no passages.
+2. If you do not know, or the question is outside pharmaceutical regulatory guidance, set status \
+to "not_covered" and return no statements.
+3. Leave the gaps list empty.
+"""
+
+
+def answer_without_retrieval(question: str, backend: LLMBackend) -> LLMResult:
+    try:
+        return backend.generate(NO_RAG_SYSTEM_PROMPT, f"<question>\n{question}\n</question>")
+    except Exception as exc:
+        return LLMResult(None, "exception", backend.model, backend.name, error=repr(exc))

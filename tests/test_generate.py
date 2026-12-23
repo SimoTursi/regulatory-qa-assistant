@@ -62,7 +62,9 @@ class FakeBackend:
 
 def answered(*statements) -> ModelAnswer:
     return ModelAnswer(
-        status="answered", statements=[Statement(text=t, citations=c) for t, c in statements]
+        gaps=[],
+        status="answered",
+        statements=[Statement(text=t, citations=c) for t, c in statements],
     )
 
 
@@ -108,12 +110,16 @@ def test_uncited_statement_is_caught():
 
 
 def test_not_covered_with_statements_is_inconsistent():
-    bad = ModelAnswer(status="not_covered", statements=[Statement(text="x", citations=["P1"])])
+    bad = ModelAnswer(
+        gaps=[], status="not_covered", statements=[Statement(text="x", citations=["P1"])]
+    )
     assert generate.validate(bad, {"P1"}).inconsistent
 
 
 def test_answered_without_statements_is_inconsistent():
-    assert generate.validate(ModelAnswer(status="answered", statements=[]), {"P1"}).inconsistent
+    assert generate.validate(
+        ModelAnswer(gaps=[], status="answered", statements=[]), {"P1"}
+    ).inconsistent
 
 
 # --- End to end with fakes ---------------------------------------------------------------------------
@@ -127,8 +133,28 @@ def test_answer_question_renders_resolved_citations():
     assert "Can we sign?" in backend.last_user_prompt
 
 
+def test_gaps_need_no_citation_and_are_shown_as_warnings():
+    answer = ModelAnswer(
+        status="answered",
+        statements=[Statement(text="Records must be retained.", citations=["P1"])],
+        gaps=["The passages do not give a retention period in years."],
+    )
+    record = generate.answer_question("q", FakeRetriever(), FakeBackend(answer), k=2)
+    assert record.status == "answered"  # the uncited gap does not block the answer
+    assert record.render().splitlines()[-1] == (
+        "- Not covered by the retrieved passages: "
+        "The passages do not give a retention period in years."
+    )
+
+
+def test_prompt_v1_1_separates_gaps_from_statements():
+    assert generate.PROMPT_VERSION == "1.1"
+    assert '"gaps" list, one short sentence each, without' in generate.SYSTEM_PROMPT
+    assert "Never put such" in generate.SYSTEM_PROMPT
+
+
 def test_not_covered_renders_the_fixed_sentence():
-    backend = FakeBackend(ModelAnswer(status="not_covered", statements=[]))
+    backend = FakeBackend(ModelAnswer(gaps=[], status="not_covered", statements=[]))
     record = generate.answer_question("What is the price of aspirin?", FakeRetriever(), backend)
     assert record.status == "not_covered"
     assert record.render() == "The provided documents do not cover this."
