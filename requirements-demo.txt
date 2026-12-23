@@ -1,0 +1,3 @@
+# Optional: only to record the README demo GIF (make install-demo, then make demo-gif).
+# Playwright drives a real Chromium browser; `playwright install chromium` downloads it (~150 MB).
+playwright==1.66.1

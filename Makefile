@@ -103,6 +103,15 @@ figures:
 	$(PY) -m regqa.router_plots
 	$(PY) -m regqa.readme_gifs
 
+# Optional, once: browser automation to record the app demo (Playwright + Chromium, ~150 MB)
+install-demo:
+	$(PIP) install -r requirements-demo.txt
+	$(PY) -m playwright install chromium
+
+# Record the README demo GIF from the real app (starts it headless; one API call)
+demo-gif:
+	$(PY) -m regqa.demo_gif
+
 # Animated GIFs for the README, from the saved reports (no model, no API)
 readme-gifs:
 	$(PY) -m regqa.readme_gifs

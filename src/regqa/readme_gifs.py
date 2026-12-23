@@ -83,7 +83,9 @@ def to_image(fig) -> Image.Image:
 def save_gif(frames: list[Image.Image], durations: list[int], path: Path) -> Path:
     """Shared palette across frames keeps colours stable and the file small."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    palette = frames[-1].quantize(colors=64, method=Image.Quantize.MEDIANCUT)
+    from regqa.demo_gif import shared_palette
+
+    palette = shared_palette(frames, 64)
     quantized = [f.quantize(palette=palette, dither=Image.Dither.NONE) for f in frames]
     quantized[0].save(path, save_all=True, append_images=quantized[1:], duration=durations,
                       loop=0, optimize=True, disposal=1)  # fmt: skip

@@ -8,7 +8,7 @@ statement, and says *"The provided documents do not cover this"* when the guidel
 > documents are a dated snapshot. A specialist always reads the cited source before acting.
 
 <p align="center">
-  <img src="reports/readme/how_it_works.gif" width="85%" alt="Animation: one real question goes through the topic router, hybrid search, the language model and the code check, and comes out as an answer citing EU GMP Annex 22">
+  <img src="reports/readme/app_demo.gif" width="90%" alt="Demo of the app: the landing page, a question about generative AI under draft EU GMP Annex 22 typed and asked, then the cited answer next to the guideline passages to verify">
 </p>
 
 **Contents:** [Business answer](#the-business-question-and-the-answer-so-far) ·
@@ -46,7 +46,6 @@ wrong citation. The next improvement is in retrieval (re-ranking, a larger k), n
   <img src="reports/readme/answers.gif" width="49%" alt="Animation: of 129 answerable runs, 96 cite the right passage, 20 answer from other passages, 13 decline after a search miss">
 </p>
 
-<!-- App demo GIF: record with `make app`, save as reports/readme/app_demo.gif, then add it here. -->
 
 ---
 
@@ -95,6 +94,10 @@ decision, build a baseline, measure, analyse errors, and report honestly.
 ---
 
 ## How a question flows through the system
+
+<p align="center">
+  <img src="reports/readme/how_it_works.gif" width="85%" alt="Animation: one real question goes through the topic router, hybrid search, the language model and the code check, and comes out as an answer citing EU GMP Annex 22">
+</p>
 
 ```mermaid
 flowchart LR
