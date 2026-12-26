@@ -1,0 +1,44 @@
+qid,topic,question,bm25,embeddings,hybrid
+gcp-01,gcp,When must informed consent be obtained from a clinical trial participant?,1.0,1.0,1.0
+gcp-02,gcp,"If a sponsor outsources trial activities to a CRO, who keeps the responsibility for them?",1.0,1.0,1.0
+gcp-03,gcp,"Who has to keep the essential records of a clinical trial, and for how long?",,,
+gcp-04,gcp,What are critical to quality factors in a clinical study?,1.0,1.0,1.0
+gcp-05,gcp,What is an estimand in a clinical trial?,6.0,8.0,5.0
+gcp-06,gcp,What does FDA mean by centralized monitoring of a clinical investigation?,1.0,1.0,1.0
+csv-01,csv_di,Does EU GMP Annex 11 expect a system to keep a record of who changed or deleted GMP data?,1.0,5.0,1.0
+csv-02,csv_di,How should a company confirm over time that its computerised systems are still validated?,5.0,,6.0
+csv-03,csv_di,Why is it a problem if several lab analysts use the same login on a CGMP computer system?,1.0,1.0,1.0
+csv-04,csv_di,How does FDA define an audit trail in its data integrity guidance?,4.0,4.0,4.0
+csv-05,csv_di,Which Part 11 requirements does FDA not intend to enforce while it re-examines the rule?,2.0,,2.0
+csv-06,csv_di,Does Part 11 apply to computer systems that were already running before 1997?,1.0,1.0,1.0
+csv-07,csv_di,Do clinical trial systems need an audit trail for every change to electronic data?,2.0,4.0,1.0
+csv-08,csv_di,How should sponsors identify who or what generated data collected with wearables or other digital health technologies?,,1.0,7.0
+csv-09,csv_di,What general approach does EMA recommend for developing and deploying AI in the medicines lifecycle?,1.0,3.0,1.0
+csv-10,csv_di,Why are large language models a particular privacy concern according to EMA?,2.0,1.0,1.0
+csv-11,csv_di,What framework does FDA propose to establish the credibility of an AI model?,2.0,2.0,1.0
+csv-12,csv_di,Can generative AI or LLMs be used in critical GMP applications under the draft Annex 22?,1.0,1.0,1.0
+pv-01,pv,What are the deadlines for submitting serious and non-serious ICSRs in the EU?,4.0,1.0,2.0
+pv-02,pv,What minimum information makes an individual case safety report valid in the EU?,,8.0,6.0
+pv-03,pv,Which criteria make an adverse drug reaction serious?,1.0,1.0,1.0
+pv-04,pv,What is an individual case safety report according to ICH E2D(R1)?,,,
+pv-05,pv,Which activities make up the EU signal management process?,2.0,1.0,1.0
+gmp-01,gmp,What does ICH Q9(R1) say about subjectivity in quality risk management?,3.0,2.0,3.0
+gmp-02,gmp,What are the two basic principles of quality risk management?,1.0,1.0,1.0
+gmp-03,gmp,How long must batch production records for an API be kept?,,5.0,7.0
+gmp-04,gmp,Where should the retest date of an API be shown?,3.0,,6.0
+gmp-05,gmp,What are the elements of the pharmaceutical quality system described in ICH Q10?,2.0,3.0,3.0
+gmp-06,gmp,Which data should be defined as raw data under EU GMP documentation rules?,1.0,,9.0
+sub-01,submissions,How is the Common Technical Document structured?,3.0,2.0,2.0
+sub-02,submissions,What is the purpose of the Clinical Overview in a marketing application?,1.0,2.0,1.0
+sub-03,submissions,How should the dosing frequency be written in the SmPC?,1.0,1.0,1.0
+sub-04,submissions,Should prescribing information include a long list of adverse events unlikely to be caused by the drug?,1.0,8.0,1.0
+spec-01,csv_di,Can we sign GMP records electronically instead of by hand in the EU?,4.0,,10.0
+spec-02,gcp,Our CRO wants to do source data verification remotely. Is that acceptable?,,,
+spec-03,pv,Do we have to report a case of lack of efficacy as an ICSR?,2.0,1.0,1.0
+spec-04,csv_di,How often should we review audit trails in our QC lab systems?,2.0,1.0,1.0
+spec-05,csv_di,Can we keep only printouts of chromatography data instead of the electronic original?,1.0,1.0,1.0
+spec-06,csv_di,Who is responsible for validating an AI tool used in pharmacovigilance?,2.0,3.0,1.0
+spec-07,gcp,"Can the investigator hand off tasks to site staff, and what must be documented?",,,
+spec-08,submissions,What frequency categories should be used for side effects in the SmPC?,2.0,2.0,1.0
+spec-09,submissions,"Does the boxed warning have to appear in Highlights too, or only in the full prescribing information?",1.0,1.0,1.0
+spec-10,gmp,Can our contract manufacturer subcontract the work to another company without telling us?,1.0,1.0,1.0

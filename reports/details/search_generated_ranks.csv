@@ -1,0 +1,197 @@
+qid,topic,question,bm25,embeddings,hybrid
+hq-0009,csv_di,"Can archived GMP electronic data be kept, and what checks apply before archiving?",3.0,,
+hq-0010,csv_di,"We're retiring our old LIMS server and moving to new hardware, and some records need to go to archive. What must we verify about the archived data and confirm we can still retrieve it after the switch?",,,4.0
+hq-0011,csv_di,Are LLMs allowed for GMP work at all?,4.0,1.0,2.0
+hq-0012,csv_di,"We're piloting a chatbot to draft batch record review summaries for QA. Since it can give different answers to the same prompt, does the AI guidance let us use it for that, or is it off-limits for anything touching product quality or data integrity?",9.0,4.0,2.0
+hq-0015,csv_di,Who signs off on acceptance thresholds for an AI classifier before testing begins?,1.0,5.0,1.0
+hq-0016,csv_di,"We're validating a model that flags batch records as accept or reject, and we need to set our pass/fail bar for it. Should the model's acceptance criteria be tied to how the current manual review performs, and who owns defining them?",1.0,1.0,1.0
+hq-0029,gmp,How long must batch records be kept after expiry?,1.0,1.0,1.0
+hq-0030,gmp,"We're switching our batch record system to electronic and need to confirm how long records must be retained after expiry or QP certification, and whether investigational batches follow a different rule. What's the retention period for each?",1.0,2.0,1.0
+hq-0031,gmp,How long must raw data behind process validation be kept?,1.0,3.0,1.0
+hq-0032,gmp,"We're cleaning up our archive and want to retire old stability raw data that a newer full dataset has replaced. What justification must we document, and how does retention of the batch records affect how long the validation raw data has to stay?",1.0,1.0,1.0
+hq-0035,gmp,What should processing instructions cover about equipment setup and cleaning before a batch starts?,2.0,1.0,1.0
+hq-0036,gmp,"We're writing batch processing instructions for a sterile fill line and need to know what sections the instructions must include, especially around equipment preparation, in-process controls with limits, and bulk storage containers and labelling.",1.0,1.0,1.0
+hq-0037,gmp,What must a packaging instruction include for each product and pack size?,1.0,1.0,1.0
+hq-0038,gmp,"We're setting up packaging documents for a new tablet line and need to know what details the instructions must cover, especially for materials and line clearance. What's required?",1.0,1.0,1.0
+hq-0039,gmp,What must a batch processing record contain?,1.0,1.0,1.0
+hq-0040,gmp,"We're setting up batch records for a new sterile injectable line and need to know what entries are mandatory for each batch, including operator initials, weighing details, and sign-off. Can you list them?",2.0,1.0,1.0
+hq-0053,submissions,Do we have to spell out dosing frequency in full or can we use OD/BID?,1.0,2.0,1.0
+hq-0054,submissions,We're drafting the dosing section for a new pediatric antibiotic label and need to know how to express dose per weight and whether we should cite a reference for the booster schedule. What's the expected format for dose and frequency?,1.0,6.0,4.0
+hq-0055,submissions,What wording should I use in section 4.2 when a child subgroup has no indication for our product?,10.0,1.0,3.0
+hq-0056,submissions,"We're updating the SmPC for a tablet that has no paediatric data for children under 6. Which standard statements cover the absence of posology recommendations, and when do I add the sentence saying no data are available versus pointing to the sections with available data?",2.0,1.0,2.0
+hq-0067,submissions,Where should preparation steps like suspending or diluting a powder be documented in the product information?,1.0,1.0,1.0
+hq-0068,submissions,"We're finalizing the SmPC for a lyophilized injection that must be reconstituted and then diluted before infusion, and the clinical team wants the dosing section to hold all the prep instructions. Should the reconstitution and dilution details sit in the posology section or somewhere else, and should the appearance after reconstitution be described too?",1.0,6.0,2.0
+hq-0069,submissions,Can we list MedDRA terms under a single organ class in the product label?,2.0,1.0,2.0
+hq-0070,submissions,"We're finalizing the SmPC adverse reactions table and some liver-related terms sit under three different system organ classes in MedDRA. Is it acceptable to group them all under hepatobiliary disorders for the label, even though that doesn't match their primary MedDRA location?",1.0,2.0,1.0
+hq-0085,csv_di,Does the trial site's IT system fall under sponsor obligations too?,,4.0,
+hq-0086,csv_di,"I'm reviewing a vendor contract for an eCOA platform used by our sites. The vendor is hosting trial data, so does the guidance's responsibility for sponsors and investigators extend to them, and what about the institution running the system?",,9.0,
+hq-0087,csv_di,Do we need a register of where trial data physically and logically sits for each system?,,,6.0
+hq-0088,csv_di,"We're onboarding a new IRT vendor for an ongoing trial and the sponsor wants to know what documentation covers the systems landscape and how each system connects to the others. What should we have on file, and who is accountable for keeping it current?",,,10.0
+hq-0091,csv_di,How should we validate moving safety reports into a new pharmacovigilance database?,2.0,,8.0
+hq-0092,csv_di,"We're replacing our legacy safety database next quarter and the vendor wants to skip testing the migration itself. Our QA lead wants to know what checks are expected on the migrated case data, including how to confirm nothing got lost, and whether we need a dry run beforehand.",3.0,1.0,1.0
+hq-0093,csv_di,How often do we need to recheck that a computerized system is still validated?,8.0,10.0,6.0
+hq-0094,csv_di,"We run a cloud-hosted LIMS and our vendor just pushed a major OS and platform update, plus we added custom workflows last quarter. What should our periodic review cover, and does the vendor agreement need reviewing too?",8.0,1.0,2.0
+hq-0109,pv,Who can see full ICSR data in EudraVigilance without restrictions?,1.0,1.0,1.0
+hq-0110,pv,"We're an MAH preparing signal management work and need to see case narratives for ICSRs we didn't submit. What access level do we need, and what do we have to sign or confirm to get it?",,,9.0
+hq-0111,pv,When can an MAH drop a signal as refuted instead of acting on it?,2.0,,3.0
+hq-0112,pv,"We're an MAH in the EU and our safety team just validated a signal using EudraVigilance plus our own database. A competitor's label already mentions the same risk. Do we need to file a variation to align our product information, and where does the conclusion get recorded if the signal turns out to be refuted?",1.0,1.0,1.0
+hq-0125,pv,Are reports from our registry or patient support program counted as spontaneous?,5.0,5.0,2.0
+hq-0126,pv,"We run a non-interventional study and a patient support program for our product, and a physician emails us an adverse event they saw in one enrolled patient. Does that case go in as a spontaneous report or a solicited one, and how should we classify it for our EU safety database submission?",3.0,1.0,1.0
+hq-0137,pv,When does the ICSR reporting clock start for literature cases picked up by a third-party literature review vendor?,4.0,3.0,4.0
+hq-0138,pv,"We outsource literature monitoring to a vendor and they sent us a collated report with a suspected reaction case. Our safety team is unsure whether the clock runs from the date the vendor ran the search or from the date the report reached us, and which date counts as day zero when the minimum criteria already appear in the abstract. Can you clarify how day zero is set for this situation?",3.0,,
+hq-0141,pv,How does EudraVigilance flag the same case coming in from two different senders?,1.0,1.0,1.0
+hq-0142,pv,"Our safety team noticed the same patient event reported by both a national authority and our company, with two suspect drugs listed. Who reviews these potential duplicates in EudraVigilance and what steps do they follow before a case is merged or closed out?",1.0,3.0,1.0
+hq-0147,csv_di,Do the AI examples stop at step 3 and why?,1.0,2.0,1.0
+hq-0148,csv_di,"We're building an AI model for a manufacturing process and need to know whether worked examples will walk through all the credibility steps or only the early ones. Which steps do the illustrations cover, and why do they not go further?",1.0,1.0,1.0
+hq-0155,csv_di,What's the difference between training and tuning datasets for an AI device?,1.0,10.0,5.0
+hq-0156,csv_di,"We're drafting the credibility plan for an AI imaging tool and need to show how our development data was split and labeled. What should the plan spell out about the datasets, and how do we show the data is relevant and reliable for our context of use?",1.0,1.0,1.0
+hq-0157,csv_di,Can we get a meeting with FDA about AI in our trial design before we file the IND?,1.0,1.0,1.0
+hq-0158,csv_di,"We're developing an AI tool to adjudicate endpoints in an ongoing Phase 2 study under an existing IND, and we need to know which FDA contacts or programs to reach out to first and whether we must give the review team a heads-up about the meeting request.",1.0,1.0,1.0
+hq-0159,csv_di,Does FDA's data integrity guidance apply to biologics as well as drugs?,1.0,2.0,1.0
+hq-0160,csv_di,We're rewriting our site's data governance SOP for a new LIMS rollout and want to make sure the risk-based approach to data integrity controls aligns with what the agency expects for finished product and PET manufacturing. Which parts of the regulations does this guidance tie to?,1.0,5.0,2.0
+hq-0163,csv_di,When can a failing CGMP test result be thrown out of batch conformance decisions?,1.0,1.0,1.0
+hq-0164,csv_di,"We have an HPLC assay result that came in below spec on a commercial lot, and the analyst thinks the column was off. Can we drop the original value from the release review if we document a reason, and what has to stay in the batch file afterward?",,1.0,1.0
+hq-0167,csv_di,"Can electronic batch record entries auto-save each time, like writing on a paper batch record in real time?",3.0,1.0,2.0
+hq-0168,csv_di,"We're rolling out a new LIMS at our sterile plant and QA wants entries captured right when they happen. Do we need to enforce immediate keying of data, and can the system auto-save every entry to meet cGMP recording expectations?",5.0,2.0,2.0
+hq-0173,csv_di,Do people running our eClinical systems need formal training before going live?,1.0,1.0,1.0
+hq-0174,csv_di,"We're rolling out a new EDC update mid-study that changes the data entry screens. Do site users and our CRAs have to be retrained before they use it, and does that training need to be documented?",8.0,3.0,2.0
+hq-0175,csv_di,How do we prove wearable sensor readings came from the right participant?,7.0,3.0,2.0
+hq-0176,csv_di,We're rolling out a smartwatch step counter in a Phase 3 study and worry participants might let family members use it or log in on each other's phones. What safeguards and participant instructions should we put in place so the data is traceable to the correct person?,,3.0,
+hq-0186,csv_di,"We run a legacy LIMS installed before 1997 that has no audit trail, and our QA lead wants to know whether we must retrofit it to meet electronic records rules or whether predicate rule record requirements still apply in the meantime.",4.0,,
+hq-0187,csv_di,Does FDA still want us to log the signer's local time when a system spans several time zones?,1.0,1.0,1.0
+hq-0188,csv_di,"We run an electronic batch record system used across sites in several time zones, and our QA team is revising the SOP on signature time stamps. Does the regulator expect local signing times recorded, or is a documented reference time zone enough, and what must the system documentation explain?",1.0,1.0,1.0
+hq-0190,csv_di,"We're rolling out a new LIMS across our QC labs and the vendor says audit trails are optional for some record types. Do we still need them for analysts editing raw data, or can we drop them if our risk assessment says it's low risk?",3.0,2.0,1.0
+hq-0193,csv_di,Can we delete electronic records after archiving them to PDF?,1.0,1.0,1.0
+hq-0194,csv_di,"We're cleaning up our GMP document system and want to move older batch records off the live server. Can we archive them to microfilm or a standard file format like PDF or XML and then delete the originals, and what has to be true for that to be acceptable?",1.0,,7.0
+hq-0199,submissions,Can a Highlights boxed warning include info not in the full box?,1.0,2.0,1.0
+hq-0200,submissions,"We're finalizing the Highlights section for a new label and the boxed warning summary is running long. Does the summary have a line limit, and does the title need to be bold and centered within the box?",1.0,2.0,1.0
+hq-0203,submissions,How long must a CBE labeling change stay under Recent Major Changes?,1.0,1.0,1.0
+hq-0204,submissions,"We filed a CBE supplement for a labeling change last month and it qualifies for the Recent Major Changes listing. How long does it have to stay listed, and can we drop it when we next reprint, or must we do it right away once the year is up?",1.0,1.0,1.0
+hq-0205,submissions,Does a company homepage link satisfy the adverse reaction contact requirement in drug labeling?,1.0,1.0,1.0
+hq-0206,submissions,"We're finalizing the Highlights section of a new drug label and the company website only has a general contact form. Can I just list the company's homepage URL with the phone number for adverse event reporting, or does it need a dedicated reporting page or line?",1.0,1.0,1.0
+hq-0207,submissions,Do Highlights sections need two columns?,1.0,1.0,1.0
+hq-0208,submissions,"We're laying out a new label and the Highlights block is cramped with the prescribing info squeezed in. Is a two-column layout required, or can we adjust spacing and formatting to fit the content better?",1.0,1.0,1.0
+hq-0209,submissions,Can we use extra subheadings under a numbered subsection in the labeling?,2.0,1.0,1.0
+hq-0210,submissions,"We're reformatting a prescribing information for a new oral drug and our medical writer wants to add sub-subsections like 12.3.1 under the pharmacokinetics section. Is that allowed, and should those sub-levels show up in the table of contents?",,5.0,5.0
+hq-0217,submissions,Where does the manufacturer name and address go in PLR-format labeling?,1.0,1.0,1.0
+hq-0218,submissions,"We're finalizing a PLR label for a product with a separate patient medication guide that gets detached and handed out. Where should the manufacturer and distributor name and place of business appear, and do we need it in more than one spot?",1.0,1.0,1.0
+hq-0219,submissions,What minimum font size applies to trade labeling under the PLR format?,2.0,3.0,2.0
+hq-0220,submissions,"We're finalizing carton and insert artwork for a new PLR-format product and our packaging team is asking how small the type can go on the label that sits on the package we dispense from, plus the patient handout that isn't going to patients. What are the minimum point sizes for each?",1.0,2.0,2.0
+hq-0221,gcp,What is clinical investigation monitoring meant to achieve?,6.0,2.0,2.0
+hq-0222,gcp,We're drafting a monitoring plan for a multi-site device study and need to decide how much on-site visit frequency to build in. Does the risk-based monitoring guidance say how to pick the monitoring approach and what the plan should include?,,,
+hq-0225,gcp,Do sponsors need to re-check monitoring plans during an ongoing trial?,8.0,9.0,7.0
+hq-0226,gcp,"We're drafting a trial protocol and want to flag which data and processes matter most for subject safety and data integrity before we assess risks. Should we also plan to adjust our monitoring approach and protocol as risks are found, and how far back should our quality planning go?",7.0,3.0,3.0
+hq-0233,gcp,How often do we really need to visit sites during a trial?,,,
+hq-0234,gcp,"We're drafting a monitoring plan for a multi-site trial with limited CRA headcount, and we want to cut back on full source data verification. How should we decide which data and processes get the most oversight, and how much SDV is still reasonable?",1.0,1.0,1.0
+hq-0237,gcp,What should a sponsor's monitoring plan cover for each trial?,2.0,5.0,2.0
+hq-0238,gcp,"We're drafting a monitoring plan for a multi-site trial with a novel device. Should it cover site-level risks as well as study-wide ones, and can we point to our separate data management plan instead of repeating its content?",2.0,1.0,1.0
+hq-0243,gcp,What should monitoring records contain for an inspection?,,8.0,
+hq-0244,gcp,"We're setting up our monitoring SOP for a multi-site trial with both remote and on-site visits. What must the reports include, who should receive them, and do we need to tell investigators about findings?",4.0,10.0,4.0
+hq-0245,pv,Does this guidance cover how to handle safety reports for drugs still in trials versus marketed ones?,1.0,1.0,1.0
+hq-0246,pv,"We're setting up our SOP for expedited safety reporting during Phase 2 trials and want to make sure our definitions line up with the harmonised terminology that applies before approval. Which parts of the guidance cover expedited reporting in the investigational phase, and how should it be read alongside other GCP guidelines?",1.0,4.0,1.0
+hq-0249,pv,Difference between 'serious' and 'severe' adverse events for expedited reporting?,1.0,7.0,4.0
+hq-0250,pv,"We're drafting our SUSAR reporting SOP for a Phase II trial and keep mixing up severity grading with seriousness criteria. Which one actually triggers expedited reporting to regulators, and how should we define it in the procedure?",3.0,,6.0
+hq-0251,pv,When is an adverse reaction considered unexpected if it's already listed in the investigator brochure?,1.0,1.0,1.0
+hq-0252,pv,"We're preparing an expedited safety report for a drug not yet marketed in our country, and a new case shows a more severe form of a reaction already in the brochure. Does that make it unexpected, and do we need to report it on an expedited timeline?",1.0,1.0,1.0
+hq-0261,pv,"When a serious adverse event occurs in a double-blind trial, should the sponsor unblind the patient even if the investigator hasn't?",1.0,1.0,1.0
+hq-0262,pv,"We're running a double-blind study and a serious reaction just got flagged as expedited-reportable for one patient. Should only that patient's treatment be unblinded for the sponsor, and why not keep the whole study blinded until the end?",1.0,1.0,1.0
+hq-0265,pv,What minimum details must a case report include before it counts for expedited safety reporting?,5.0,5.0,5.0
+hq-0266,pv,"We're drafting an expedited safety report for a trial patient who had a serious, unexpected reaction. Which patient and suspect product details should we capture, and what should we still chase up as follow-up if the site hasn't provided them yet?",5.0,1.0,2.0
+hq-0267,pv,What details must an adverse reaction case report include about the reaction itself?,3.0,1.0,1.0
+hq-0268,pv,We're finalizing an individual case safety report for a patient who developed a serious rash after starting a new drug and also took an OTC antihistamine. What reaction details and concomitant product information do I need to capture so the case can be properly assessed?,1.0,1.0,1.0
+hq-0271,pv,When is an adverse event in a case report considered unexpected for a product?,7.0,6.0,5.0
+hq-0272,pv,"We received a case report where the reaction is mentioned in the label but the severity is higher than described. Does that make it unexpected for our submission to the regulator, and what if we are unsure how to classify it?",,2.0,3.0
+hq-0273,pv,What are the minimum requirements for a case to count as an ICSR?,2.0,1.0,1.0
+hq-0274,pv,"I'm drafting our SOP for intake of spontaneous reports from a call center. A caller mentions a rash but won't give the patient's name or age, and I'm unsure whether we can still log it as an ICSR or need to chase the missing details first. What is needed before a case can be submitted to a regulator?",,,
+hq-0275,pv,What counts as an organised data collection system for pharmacovigilance purposes?,1.0,1.0,1.0
+hq-0276,pv,"We're setting up a patient support program that isn't run under a protocol. What documentation do we need to have in place covering objectives, data sources, the dataset and its look-back period, the review method, and how adverse events get handled?",1.0,,3.0
+hq-0277,pv,How do I classify a report from a doctor or patient in E2B if it came from a solicited study?,1.0,,
+hq-0278,pv,We received a patient-reported adverse event through our hotline and also a solicited one from a post-marketing survey. Which E2B Type of Report value applies to each when we submit ICSRs?,,,
+hq-0279,pv,Do we have to report adverse events from journal articles as individual case safety reports?,,,
+hq-0280,pv,"We found a published case report where the authors list several drugs, but only one of ours is named as a suspect. Do we need to submit an individual case safety report for our product, and what if the authors explicitly say the event is unrelated to it?",2.0,,
+hq-0281,pv,Do we need to report a journal article case if it lacks some details?,,2.0,3.0
+hq-0282,pv,"We just received a published case report for a product we market, and the authors describe a patient who matches one already in our safety database. Do we log it as a new case or add the citation to the existing one, and does a follow-up need filing?",1.0,,3.0
+hq-0287,pv,Do one-way promos like vouchers or delivery services count as a patient support program for AE reporting?,2.0,4.0,2.0
+hq-0288,pv,"We run a digital patient support platform through a third-party vendor, and the vendor is collecting adverse event details from patients. How should we flag these cases in the ICSR and what must our contract with the vendor cover so they reach us?",7.0,,
+hq-0289,pv,Do adverse events from market research programs need to be reported?,1.0,,
+hq-0290,pv,"We're running a market research program through an outside agency that will collect patient feedback on our product. Our contract doesn't mention safety reporting, so how should we make sure the agency passes adverse event information to us, and how should those cases be flagged in our safety database once they're sent to regulators?",,,
+hq-0293,pv,Who is ultimately on the hook for meeting ICSR deadlines when we outsource safety data handling?,10.0,,
+hq-0294,pv,"We're drafting a pharmacovigilance quality agreement with a CRO that will receive adverse event reports on our product. What should the contract spell out about who reports what, how fast data moves between us, and how to avoid double submissions to authorities?",,,
+hq-0301,gcp,Does a sponsor need an audit for every clinical trial?,5.0,1.0,2.0
+hq-0302,gcp,"We're setting up a sponsor audit program for our phase III studies and need to decide who can serve as an auditor. Can someone from the monitoring team audit a trial they previously monitored, or must auditors be fully independent of the trial and its processes?",1.0,1.0,1.0
+hq-0303,gcp,When should a sponsor get the investigator to confirm the data they reported?,6.0,2.0,3.0
+hq-0304,gcp,"We're locking the database for a trial soon and need to decide which data cleaning steps must be finished and documented before analysis starts, including for interim versus final analyses. What does the guidance expect from us here?",1.0,2.0,1.0
+hq-0309,gcp,Do consent forms need to say who sees a participant's health records if visits happen at home?,1.0,2.0,1.0
+hq-0310,gcp,"We're planning to ship blinded study drug directly to trial participants' homes and need to make sure privacy, receipt confirmation and blinding are covered. What should our shipping process address?",3.0,2.0,2.0
+hq-0311,gcp,Can sponsors ship trial drugs directly to participants' homes?,,6.0,
+hq-0312,gcp,"We're setting up direct-to-patient shipping for a decentralised study and need to clarify who owns what. Who keeps responsibility for safe use of the study product once it reaches the participant, the investigator or the sponsor, and what should be documented between them and any courier?",1.0,1.0,1.0
+hq-0313,gcp,What nonclinical study details should go into an IND summary of animal pharmacology and toxicology?,3.0,2.0,2.0
+hq-0314,gcp,"We're compiling the nonclinical section of a first-in-human submission and need to know whether comparing effective and nontoxic doses in the same species is expected, and whether we should convert animal doses to human equivalents instead of comparing mg/kg across species.",1.0,1.0,1.0
+hq-0323,gcp,Who is responsible for protecting trial participants besides the investigator?,,,
+hq-0324,gcp,"We're planning a first-in-human study and the safety team wants to know what evidence must exist before dosing starts. Which non-clinical and quality data need review, and who should evaluate them?",4.0,7.0,3.0
+hq-0327,gcp,Why involve patients early when designing a trial?,2.0,2.0,1.0
+hq-0328,gcp,"We're drafting a protocol for a rare disease study and want to pick endpoints that matter to patients. How should we bring patient and caregiver input into the design before we lock it, so recruitment and adherence don't suffer later?",8.0,3.0,2.0
+hq-0329,gcp,What makes a clinical trial factor 'critical to quality'?,,2.0,3.0
+hq-0330,gcp,"We're drafting a protocol for a new drug's pivotal trial and want to make sure our quality focus is right. How should we decide which factors to prioritize, and how do we judge which risks to those factors need mitigation versus acceptance?",10.0,2.0,2.0
+hq-0339,gcp,Can EHRs or digital health tools improve study efficiency and generalisability?,1.0,2.0,1.0
+hq-0340,gcp,"We're scoping a trial using routine clinical data and wearables; which core design elements need defining up front, like population, comparator, and bias controls, so we can identify the critical-to-quality factors early?",2.0,1.0,1.0
+hq-0341,gcp,How should study population be defined for a trial?,1.0,1.0,1.0
+hq-0342,gcp,"We're drafting a Phase II protocol for a new oral drug and debating whether to keep inclusion criteria narrow for safety or broaden them to match real-world patients. How should we decide on the population and sample size, and do subgroups need separate enrolment targets?",1.0,1.0,1.0
+hq-0343,gcp,Can we reuse registry or claims data for a new study?,1.0,6.0,1.0
+hq-0344,gcp,We're planning a trial that will pull patient records from hospital systems and a disease registry alongside our own CRFs. What do we need to check about permission to use those outside sources and protecting patient identities?,,,
+hq-0347,gcp,What should we weigh when picking the critical quality factors for a new trial?,10.0,2.0,4.0
+hq-0348,gcp,"Our team is drafting a protocol for a Phase 3 trial and has to decide which factors matter most before sign-off. The study will run across several countries with an elderly patient population, so what should we check in the design stage to confirm that participant protection, feasibility and visit burden are properly addressed?",,5.0,8.0
+hq-0349,gcp,Does the sensitivity analysis guidance cover single arm trials too?,1.0,1.0,1.0
+hq-0350,gcp,"We're drafting the SAP for a confirmatory RCT with recurrent events, and I need to know how far the estimand and sensitivity analysis expectations reach. Do they apply to time-to-event and repeated event endpoints, or only to simple continuous outcomes, and does the same logic extend to observational comparisons we plan to run alongside?",1.0,1.0,1.0
+hq-0359,gcp,How early should we define the estimand when planning a new trial?,5.0,1.0,1.0
+hq-0360,gcp,"We're drafting a protocol for a chronic therapy trial where rescue medication is allowed, and we need to decide whether our treatment effect should count outcomes measured after patients start rescue drugs or exclude them. How should we frame this choice in the estimand?",4.0,6.0,3.0
+hq-0365,gcp,Do we need to inflate sample size for expected dropouts if intercurrent events are already handled in the effect size?,1.0,5.0,1.0
+hq-0366,gcp,"We're planning a clinical trial programme and want to pool results later. Should we define the estimand in each protocol upfront, or is it enough to harmonise variable definitions across trials at the analysis stage?",1.0,1.0,1.0
+hq-0375,submissions,What counts as a critical biopharmaceutics overview for a new formulation?,1.0,1.0,1.0
+hq-0376,submissions,"We're preparing a clinical pharmacology summary for a new oral product and need to cover PK in special populations, food effects, and drug interactions. Which PK and PD topics should the overview address, and how deep should the analysis go?",1.0,1.0,1.0
+hq-0389,submissions,Did drug X change warfarin levels in healthy volunteers?,1.0,1.0,1.0
+hq-0390,submissions,"We're writing the clinical pharmacology section for a new drug and need to explain a drug-drug interaction result where the interacting drug raised exposure of the substrate. Which numbers from the crossover study should we report for AUC and Cmax ratios with confidence intervals, and how should the interaction be characterized?",1.0,1.0,1.0
+hq-0393,submissions,Where do bioequivalence study reports go in a CTD module 5 submission?,,,
+hq-0394,submissions,I'm assembling Module 5 for a generic oral tablet filing and need to know where tablet-to-tablet comparative BA/BE study reports belong versus the food-effect and dosage form proportionality studies. Which subsections should each type of report be filed under?,1.0,2.0,1.0
+hq-0395,submissions,"Where do placebo-controlled trials go in the CTD clinical section, early or late?",2.0,2.0,3.0
+hq-0396,submissions,"We're assembling the clinical study reports for a new filing and a colleague is unsure whether open-label safety studies in an unrelated indication belong with the controlled trials or elsewhere. Where should these uncontrolled reports be filed, and does the indication matter?",2.0,1.0,1.0
+hq-0397,submissions,What is the purpose of the common technical document format for drug registration?,2.0,,10.0
+hq-0398,submissions,We're assembling a new marketing application dossier for submission to several regions and want to know whether a single standard layout for the technical files would cut our compilation workload and simplify electronic filing. How does the harmonised format help with that?,,,
+hq-0403,submissions,Can we split the quality overall summary into separate files by section?,1.0,6.0,1.0
+hq-0404,submissions,"We have a combination product with two components and a drug product made from two active substances. How many files should we upload for the quality summary, and do we need one per manufacturer site?",,1.0,1.0
+hq-0411,submissions,Can I add extra headers to the Module 3 quality sections?,,1.0,6.0
+hq-0412,submissions,"We're assembling a CTD Module 3 submission where one section holds several documents and I want to show their order. Should a table of contents go inside that section, and do the sub-documents still go in the main 3.1 contents list?",5.0,2.0,3.0
+hq-0413,submissions,Can we split stability reports by pack type in eCTD?,,5.0,4.0
+hq-0414,submissions,"We're compiling the stability section for a tablet filing with blister and bottle presentations at two strengths. Is it acceptable to name documents by storage condition and strength, or should we avoid umbrella labels like 'all strengths' when titling them?",1.0,1.0,1.0
+hq-0419,submissions,Can I use one facility keyword for several sites?,1.0,1.0,1.0
+hq-0420,submissions,"We have three filling lines in the same building but different rooms, and our eCTD module 3 keeps getting cluttered with duplicate room classification documents for each facility entry. Should I use broad facility values with fewer sections, or detailed values per room, and how do reviewers prefer we handle shared documents?",1.0,7.0,4.0
+hq-0427,gmp,Does a pharmaceutical quality system need to be designed around risk management?,2.0,1.0,1.0
+hq-0428,gmp,"We're a mid-sized site restructuring our quality system documentation after an audit. Should the design account for company size and complexity, and does the effectiveness get judged at site level or corporate level?",1.0,4.0,1.0
+hq-0429,gmp,What must senior management do to make the quality system work?,2.0,1.0,1.0
+hq-0430,gmp,"Our site is restructuring and the QA head wants to move the independent quality unit under operations. Does the framework allow that, and what must management still define when roles change?",3.0,,4.0
+hq-0447,gmp,Does GMP guidance for API manufacturing cover worker safety and environmental protection?,1.0,1.0,1.0
+hq-0448,gmp,"We're setting up our SOPs for an API site and need to know which operations count as manufacturing, including receipt, repackaging, labelling, QC release and distribution. Does the scope cover all of those?",1.0,2.0,1.0
+hq-0457,gmp,What records are needed when labels or packaging materials arrive at our site?,2.0,5.0,1.0
+hq-0458,gmp,"We're cleaning up our label room after a batch run ended with extra printed labels left over. What's the expectation for disposing of surplus batch-numbered labels and returned ones, and how should we handle mix-up risk?",1.0,1.0,1.0
+hq-0459,gmp,Do API specs need to match the filed dossier exactly?,,,
+hq-0460,gmp,"We're revising test methods for an API batch release and want to add an impurity test. Do the new specs have to match what's in our registration, or can we keep extra internal limits, and who signs off on changes to sampling plans and test procedures?",1.0,4.0,2.0
+hq-0461,gmp,What's required for change control on an API process?,1.0,1.0,1.0
+hq-0462,gmp,We're switching a raw material supplier for an API intermediate mid-campaign and need to know how to classify the change and what validation or testing we must justify before restarting production. What should we be doing?,1.0,1.0,1.0
+hq-0465,gmp,What counts as a mother liquor in API manufacturing?,1.0,1.0,1.0
+hq-0466,gmp,"We're rewriting our SOP for API production and need a clear definition of 'in-process control' versus release testing, plus whether intermediates have to be isolated to count. What wording should we use?",2.0,1.0,1.0
+hq-0471,gmp,Does using risk management let us skip formal regulatory compliance steps?,3.0,1.0,1.0
+hq-0472,gmp,"We're a small QA team with a backlog of deviations and limited staff. Should we handle low-risk issues informally so we can focus on the high-risk, complex ones, and does the level of formality need to match how important and uncertain each decision is?",5.0,3.0,2.0
+hq-0473,gmp,Who should be on a team doing quality risk management?,8.0,1.0,2.0
+hq-0474,gmp,"We're kicking off a risk assessment for a supplier change at our site. Who needs to sit on the team, and should someone own the process or the timeline before we start gathering data?",,8.0,2.0
+hq-0475,gmp,Quantitative vs qualitative risk output: which should we use?,1.0,1.0,1.0
+hq-0476,gmp,"We're building a risk assessment for a tech transfer and the data is patchy. How do we show the uncertainty sources and limits of our conclusions so reviewers trust the output, and how should we define high/medium/low so the labels aren't arbitrary?",1.0,1.0,1.0
+hq-0479,gmp,What's the difference between formal and simple risk decision methods?,6.0,1.0,1.0
+hq-0480,gmp,"We're deciding whether a supplier change needs a fresh risk assessment or can follow our existing SOP rules, and I want to know when a standardized rule-based route is appropriate instead of a full structured analysis of options.",1.0,1.0,1.0
+hq-0481,gmp,How do we keep bias out of risk scoring when different team members rate the same hazard?,1.0,1.0,1.0
+hq-0482,gmp,"Our QRM workshop keeps producing wildly different severity scores for the same failure mode, and the facilitator is unsure whether it's inconsistent scales or personal judgment. How should we tackle this before the risk assessment gets signed off?",,,8.0
+hq-0483,gmp,"Does quality risk management need to be written down, or can it just be built into daily operations?",1.0,,3.0
+hq-0484,gmp,We're rolling out a new QRM approach across our plants and want to know where regulators expect it to show up in day-to-day work and which areas it should cover. What should we be looking at first?,,,
+hq-0487,gmp,What is fault tree analysis used for in quality work?,1.0,1.0,1.0
+hq-0488,gmp,We had a recurring deviation in our tablet line and the team keeps guessing at causes. Could a fault tree approach help us trace the chain of causes back to the root cause and confirm a proposed CAPA won't create a new problem elsewhere?,1.0,1.0,1.0
+hq-0493,gmp,How do I decide which quality attributes of excipients and API starting materials are critical enough to specify?,1.0,,5.0
+hq-0494,gmp,We're moving a tablet product to a larger batch size at a contract manufacturer and I need to know whether we should run extra bioequivalence or stability studies first. How should we decide what's needed to support the scale-up and tech transfer?,8.0,,

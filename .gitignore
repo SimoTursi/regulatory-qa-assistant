@@ -21,17 +21,12 @@ dist/
 # --- Data, embeddings, models, logs (heavy or not redistributable) ---
 # data/raw: source documents are downloaded by script; only the manifest is versioned.
 data/raw/*
-!data/raw/.gitkeep
 !data/raw/manifest.csv
 data/processed/*
-!data/processed/.gitkeep
 *.npy
 *.faiss
 *.pkl
-*.joblib
-models/
 logs/*
-!logs/.gitkeep
 
 # --- OS / editors ---
 .DS_Store

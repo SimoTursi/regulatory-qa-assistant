@@ -1,13 +1,13 @@
-"""Tests for the answer evaluation (step 4b), with a fake model: no API calls."""
+"""Tests for the answer evaluation, with a fake model: no API calls."""
 
 import json
 
 import pandas as pd
 import pytest
 
-from regqa import audit, generate
-from regqa import evaluate_answers as ea
-from regqa.generate import LLMResult, ModelAnswer, Statement
+from regqa.answer import audit, generate
+from regqa.answer.generate import LLMResult, ModelAnswer, Statement
+from regqa.measure import evaluate_answers as ea
 
 
 def passages() -> pd.DataFrame:
@@ -150,6 +150,8 @@ def test_run_evaluation_end_to_end(tmp_path):
                                  "k": 2, "run_id": "t1", "git_commit": "abc"})  # fmt: skip
     assert "Unanswerable: correctly declined | 100%" in md
     assert "Answered anyway: oos-01" in md
+    assert ea.plot_outcomes(s, tmp_path / "o.png").exists()
+    assert ea.plot_refusals(s, tmp_path / "r.png").exists()
     json.dumps(s, default=str)  # the summary must be serialisable
 
 

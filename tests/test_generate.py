@@ -8,8 +8,8 @@ import json
 
 import pandas as pd
 
-from regqa import audit, generate
-from regqa.generate import LLMResult, ModelAnswer, Statement
+from regqa.answer import audit, generate
+from regqa.answer.generate import LLMResult, ModelAnswer, Statement
 
 
 def toy_passages() -> pd.DataFrame:
@@ -69,6 +69,11 @@ def answered(*statements) -> ModelAnswer:
 
 
 # --- Prompt ---------------------------------------------------------------------------------------
+def ask(question, retriever, backend, k=5):
+    passages = retriever.search(question, k=k).reset_index(drop=True)
+    return generate.answer_from_passages(question, passages, backend)
+
+
 def test_passages_get_short_ids_mapped_to_chunk_ids():
     assert generate.passage_ids(toy_passages()) == {"P1": "annex11::0010", "P2": "part11::0003"}
 
@@ -125,7 +130,7 @@ def test_answered_without_statements_is_inconsistent():
 # --- End to end with fakes ---------------------------------------------------------------------------
 def test_answer_question_renders_resolved_citations():
     backend = FakeBackend(answered(("Electronic records may be signed electronically.", ["P1"])))
-    record = generate.answer_question("Can we sign?", FakeRetriever(), backend, k=2)
+    record = ask("Can we sign?", FakeRetriever(), backend, k=2)
     assert record.status == "answered"
     assert record.render() == (
         "- Electronic records may be signed electronically. [P1: EU GMP Annex 11, section 14, p. 4]"
@@ -139,7 +144,7 @@ def test_gaps_need_no_citation_and_are_shown_as_warnings():
         statements=[Statement(text="Records must be retained.", citations=["P1"])],
         gaps=["The passages do not give a retention period in years."],
     )
-    record = generate.answer_question("q", FakeRetriever(), FakeBackend(answer), k=2)
+    record = ask("q", FakeRetriever(), FakeBackend(answer), k=2)
     assert record.status == "answered"  # the uncited gap does not block the answer
     assert record.render().splitlines()[-1] == (
         "- Not covered by the retrieved passages: "
@@ -155,27 +160,27 @@ def test_prompt_v1_1_separates_gaps_from_statements():
 
 def test_not_covered_renders_the_fixed_sentence():
     backend = FakeBackend(ModelAnswer(gaps=[], status="not_covered", statements=[]))
-    record = generate.answer_question("What is the price of aspirin?", FakeRetriever(), backend)
+    record = ask("What is the price of aspirin?", FakeRetriever(), backend)
     assert record.status == "not_covered"
     assert record.render() == "The provided documents do not cover this."
 
 
 def test_invented_citation_blocks_the_answer():
     backend = FakeBackend(answered(("Invented claim.", ["P9"])))
-    record = generate.answer_question("q", FakeRetriever(), backend, k=2)
+    record = ask("q", FakeRetriever(), backend, k=2)
     assert record.status == "invalid"
     assert "No reliable answer" in record.render()
     assert "Invented claim" not in record.render()
 
 
 def test_model_refusal_is_an_error_not_an_answer():
-    record = generate.answer_question("q", FakeRetriever(), FakeBackend(error="model refused"))
+    record = ask("q", FakeRetriever(), FakeBackend(error="model refused"))
     assert record.status == "error" and "model refused" in record.render()
 
 
 def test_api_exception_is_caught_and_reported():
     backend = FakeBackend(raise_exc=ConnectionError("network down"))
-    record = generate.answer_question("q", FakeRetriever(), backend)
+    record = ask("q", FakeRetriever(), backend)
     assert record.status == "error" and "network down" in record.llm.error
 
 
@@ -189,17 +194,10 @@ def test_every_source_has_a_short_name():
     assert len(names) >= 20 and all(names.values())
 
 
-def test_unknown_backend_is_rejected():
-    import pytest
-
-    with pytest.raises(ValueError, match="Unknown LLM backend"):
-        generate.get_backend("magic")
-
-
 # --- Audit log -----------------------------------------------------------------------------------------
 def make_entry():
     backend = FakeBackend(answered(("Records may be signed electronically.", ["P1"])))
-    record = generate.answer_question("Can we sign?", FakeRetriever(), backend, k=2)
+    record = ask("Can we sign?", FakeRetriever(), backend, k=2)
     return audit.build_entry(record, "fake-retriever", backend)
 
 
@@ -227,69 +225,3 @@ def test_audit_log_appends_and_never_overwrites(tmp_path):
 def test_audit_entry_contains_no_credentials(monkeypatch):
     monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-secret-value")
     assert "sk-ant-secret-value" not in json.dumps(make_entry())
-
-
-# --- Ollama backend (local variant; tested with a fake server response, no Ollama needed) -------
-def ollama_with(reply: dict):
-    sent = {}
-
-    def fake_post(url, payload):
-        sent["url"], sent["payload"] = url, payload
-        return reply
-
-    return generate.OllamaBackend(
-        model="llama3.2:3b", host="http://ollama:11434/", post=fake_post
-    ), sent
-
-
-def test_ollama_sends_the_schema_and_fixed_sampling():
-    content = '{"status": "not_covered", "statements": [], "gaps": []}'
-    backend, sent = ollama_with({"message": {"content": content}, "done_reason": "stop"})
-    backend.generate("system rules", "the question")
-    payload = sent["payload"]
-    assert sent["url"] == "http://ollama:11434/api/chat"
-    assert payload["format"] == generate.ModelAnswer.model_json_schema()
-    assert payload["options"]["temperature"] == 0 and payload["options"]["seed"] == 42
-    assert [m["role"] for m in payload["messages"]] == ["system", "user"]
-    assert payload["stream"] is False
-
-
-def test_ollama_answer_is_parsed_and_counted():
-    content = (
-        '{"status": "answered", "statements": [{"text": "X.", "citations": ["P1"]}], "gaps": []}'
-    )
-    backend, _ = ollama_with(
-        {
-            "model": "llama3.2:3b",
-            "message": {"content": content},
-            "done_reason": "stop",
-            "prompt_eval_count": 1200,
-            "eval_count": 40,
-        }
-    )
-    result = backend.generate("s", "u")
-    assert result.error == "" and result.answer.statements[0].citations == ["P1"]
-    assert (result.backend, result.input_tokens, result.output_tokens) == ("ollama", 1200, 40)
-
-
-def test_ollama_cut_off_or_broken_output_becomes_an_error():
-    cut, _ = ollama_with({"message": {"content": '{"status": "ans'}, "done_reason": "length"})
-    assert cut.generate("s", "u").answer is None
-    broken, _ = ollama_with({"message": {"content": '{"status": "maybe"}'}, "done_reason": "stop"})
-    result = broken.generate("s", "u")
-    assert result.answer is None and "schema" in result.error
-
-
-def test_ollama_errors_flow_into_a_normal_error_record():
-    def no_server(url, payload):
-        raise ConnectionError("Ollama is not reachable")
-
-    backend = generate.OllamaBackend(post=no_server)
-    record = generate.answer_from_passages("q?", toy_passages(), backend)
-    assert record.status == "error" and "not reachable" in record.llm.error
-
-
-def test_get_backend_builds_ollama_without_contacting_it(monkeypatch):
-    monkeypatch.setenv("OLLAMA_MODEL", "qwen2.5:3b")
-    backend = generate.get_backend("ollama")
-    assert backend.name == "ollama" and backend.model == "qwen2.5:3b"

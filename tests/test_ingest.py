@@ -4,7 +4,7 @@ from collections import Counter
 
 import pytest
 
-from regqa import ingest
+from regqa.prepare import ingest
 
 FAKE_PDF = b"%PDF-1.7\nfake content for tests\n%%EOF"
 
@@ -27,9 +27,7 @@ def test_sha256_known_value(tmp_path):
     f = tmp_path / "abc.txt"
     f.write_bytes(b"abc")
     # Reference value for SHA-256("abc") from the FIPS 180-2 standard.
-    assert (
-        ingest.sha256_file(f) == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
-    )
+    assert ingest.sha256_of(f) == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
 
 
 def test_is_pdf():
@@ -38,11 +36,7 @@ def test_is_pdf():
 
 
 def test_real_sources_file_is_valid():
-    """data/sources.csv: unique IDs, known topics, https, and >= 4 documents per topic.
-
-    Four documents per topic are needed to split the router data by document
-    (train / validation / test never share a document).
-    """
+    """data/sources.csv: unique IDs, known topics, https, and >= 4 documents per topic."""
     sources = ingest.load_sources()
     counts = Counter(s["topic"] for s in sources)
     assert set(counts) == ingest.TOPICS
@@ -68,7 +62,7 @@ def test_ingest_downloads_and_hashes(tmp_path):
     assert errors == []
     assert [r["doc_id"] for r in rows] == ["doc_a", "doc_b"]
     assert (tmp_path / "doc_a.pdf").read_bytes() == FAKE_PDF
-    assert rows[0]["sha256"] == ingest.sha256_file(tmp_path / "doc_a.pdf")
+    assert rows[0]["sha256"] == ingest.sha256_of(tmp_path / "doc_a.pdf")
     assert rows[0]["size_bytes"] == str(len(FAKE_PDF))
 
 
@@ -129,7 +123,7 @@ def test_manually_placed_file_is_recorded_as_manual(tmp_path):
     )
     assert errors == []
     assert rows[0]["acquisition"] == "manual"
-    assert rows[0]["sha256"] == ingest.sha256_file(tmp_path / "doc_a.pdf")
+    assert rows[0]["sha256"] == ingest.sha256_of(tmp_path / "doc_a.pdf")
 
 
 def test_script_download_is_recorded_as_script_on_rerun(tmp_path):

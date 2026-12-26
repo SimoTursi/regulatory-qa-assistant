@@ -1,7 +1,7 @@
 """Tests for text cleaning, section detection and chunking (synthetic text, no PDFs needed)."""
 
-from regqa import chunk
-from regqa.chunk import Block, Line
+from regqa.prepare import chunk
+from regqa.prepare.chunk import Block, Line
 
 
 def lines_of(*texts: str, page: int = 1) -> list[Line]:
@@ -54,8 +54,11 @@ def test_table_of_contents_page_is_dropped():
 
 
 def test_hyphenated_words_are_joined():
-    assert chunk.join_lines(["a life-", "threatening event"]) == "a life-threatening event"
-    assert chunk.join_lines(["Part 11 and", "Annex 11"]) == "Part 11 and Annex 11"
+    def words(*texts):
+        return [w for w, _ in chunk.tokenize([Line(t, 1) for t in texts])]
+
+    assert words("a life-", "threatening event") == ["a", "life-threatening", "event"]
+    assert words("Part 11 and", "Annex 11") == ["Part", "11", "and", "Annex", "11"]
 
 
 # --- Section detection -------------------------------------------------------------------
@@ -163,8 +166,9 @@ def test_long_block_is_split_with_overlap_and_limit():
 
 def test_no_text_is_lost_without_overlap():
     block = make_block("3", 650)
-    pieces = chunk.split_long_text(block.text, max_words=300, overlap=0)
-    assert " ".join(pieces).split() == block.text.split()
+    tokens = [(w, 1) for w in block.text.split()]
+    pieces = chunk.split_tokens(tokens, max_words=300, overlap=0)
+    assert [t for piece in pieces for t in piece] == tokens
 
 
 def test_chunk_metadata_and_ids(tmp_path, monkeypatch):

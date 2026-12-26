@@ -3,7 +3,8 @@
 import pandas as pd
 import pytest
 
-from regqa import evaluate, retrieve
+from regqa.answer import retrieve
+from regqa.measure import eval_questions, evaluate, question_generator
 
 
 def toy_chunks() -> pd.DataFrame:
@@ -73,16 +74,11 @@ def test_relevance_requires_the_right_document():
 
 # --- Metrics -------------------------------------------------------------------------------
 def test_metrics_on_known_ranks():
-    per_q = pd.DataFrame(
-        {"first_relevant_rank": [1, 3, None, 6], "first_doc_rank": [1, 2, 4, None]}
-    )
-    s = evaluate.summarise(per_q)
+    s = evaluate.summarise(pd.DataFrame({"rank": [1, 3, None, 6]}))
     assert s["hit@1"] == 0.25
-    assert s["hit@3"] == 0.5
     assert s["hit@5"] == 0.5
     assert s["hit@10"] == 0.75
     assert s["mrr@10"] == pytest.approx((1 + 1 / 3 + 0 + 1 / 6) / 4)
-    assert s["doc_hit@5"] == 0.75
 
 
 def test_evaluate_retriever_end_to_end_on_toy_data():
@@ -106,7 +102,7 @@ def test_evaluate_retriever_end_to_end_on_toy_data():
         columns=["qid", "topic", "doc_id", "question", "evidence"],
     )
     per_q = evaluate.evaluate_retriever(retrieve.BM25Retriever(toy_chunks()), gold, k=4)
-    assert list(per_q["first_relevant_rank"]) == [1, 1]
+    assert list(per_q["rank"]) == [1, 1]
 
 
 def test_validate_gold_flags_missing_evidence():
@@ -132,3 +128,45 @@ def test_gold_dev_file_is_well_formed():
 def test_every_gold_evidence_is_in_the_chunks():
     problems = evaluate.validate_gold(evaluate.load_gold(), retrieve.load_chunks())
     assert problems == []
+
+
+# --- Generated questions and the final test ------------------------------------------------------
+def test_split_keeps_the_questions_of_a_passage_together():
+    split = eval_questions.make_split(question_generator.usable_questions())
+    assert (split.groupby("chunk_id")["split"].nunique() == 1).all()
+    assert set(split["split"]) == {"dev", "test"} and split["qid"].is_unique
+
+
+def test_split_is_never_redrawn(tmp_path):
+    path = tmp_path / "split.csv"
+    path.write_text("frozen")
+    assert eval_questions.main(path) == 0 and path.read_text() == "frozen"
+
+
+def test_final_test_uses_the_test_questions_and_runs_once(tmp_path, monkeypatch):
+    asked = []
+    questions = pd.DataFrame(
+        {
+            "qid": ["a", "b"],
+            "topic": ["gmp", "gmp"],
+            "doc_id": ["annex11", "q7"],
+            "question": ["audit trail?", "batch records?"],
+            "evidence": ["GMP-relevant changes", "at least 1 year"],
+        }
+    )
+    monkeypatch.setattr(evaluate, "load_chunks", toy_chunks)
+    monkeypatch.setattr(
+        eval_questions, "load_generated", lambda split, chunks: asked.append(split) or questions
+    )
+    monkeypatch.setattr(
+        evaluate,
+        "build_retrievers",
+        lambda names, chunks: {n: retrieve.BM25Retriever(chunks) for n in names},
+    )
+    monkeypatch.setattr(evaluate, "run_metadata", lambda *a: {})
+    monkeypatch.setattr(evaluate, "REPORT_DIR", tmp_path)
+    assert evaluate.main(["--questions", "test"]) == 0
+    assert "**2 of 2**" in (tmp_path / "search_final_test.md").read_text()
+    assert (tmp_path / "figures" / "search_final_test.png").exists()
+    assert evaluate.main(["--questions", "test"]) == 0
+    assert asked == ["test"]

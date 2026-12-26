@@ -10,7 +10,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from regqa import embed, evaluate, retrieve
+from regqa.answer import retrieve
+from regqa.prepare import embed
 
 
 def toy_chunks() -> pd.DataFrame:
@@ -124,7 +125,7 @@ def write_cache(tmp_path, chunks_path, vectors, model="org/my-model"):
     npy, meta = embed.cache_paths(model, tmp_path)
     np.save(npy, vectors)
     meta.write_text(
-        json.dumps({"n_chunks": len(vectors), "chunks_sha256": embed.sha256_file(chunks_path)}),
+        json.dumps({"n_chunks": len(vectors), "chunks_sha256": embed.sha256_of(chunks_path)}),
         encoding="utf-8",
     )
 
@@ -169,22 +170,6 @@ def test_passage_text_includes_the_heading():
 
 
 # --- Comparison report -------------------------------------------------------------------------
-def test_comparison_table_lines_up_ranks_per_question():
-    base = pd.DataFrame({"qid": ["q1", "q2"], "topic": ["gmp"] * 2, "question": ["a", "b"]})
-    per_q = {
-        "bm25": base.assign(first_relevant_rank=[1, None], first_doc_rank=[1, 3]),
-        "embeddings": base.assign(first_relevant_rank=[2, 4], first_doc_rank=[1, 1]),
-    }
-    ranks = evaluate.compare_ranks(per_q)
-    assert ranks["bm25"].tolist()[0] == 1 and pd.isna(ranks["bm25"].tolist()[1])
-    assert ranks["embeddings"].tolist() == [2, 4]
-    summaries = {k: evaluate.summarise(v) for k, v in per_q.items()}
-    md = evaluate.comparison_markdown(summaries, ranks, {"bm25": "B", "embeddings": "E"}, "g.csv")
-    assert "| B | 0.500 |" in md
-    assert "| q2 |  | 4 | b |" in md
-    assert "1 of 2" in md and "2 of 2" in md
-
-
 def test_default_retriever_is_hybrid():
     assert retrieve.DEFAULT_RETRIEVER == "hybrid"
 
